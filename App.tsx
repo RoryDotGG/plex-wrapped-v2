@@ -360,8 +360,8 @@ const App: React.FC<AppProps> = ({ initialUserId, initialYear }) => {
   }, [userIdFromPath, yearFromPath]);
 
   const shareMessage = useMemo(
-    () => `Check out my Plex Wrapped ${displayYear}: ${shareUrl}`,
-    [displayYear, shareUrl]
+    () => `Check out my Plex Wrapped ${displayYear}`,
+    [displayYear]
   );
 
   const [shareStatus, setShareStatus] = useState<'idle' | 'sharing' | 'copied' | 'error'>('idle');
