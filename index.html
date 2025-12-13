@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Plex Wrapped</title>
+    <!-- Tailwind is built locally via PostCSS/Vite; avoid CDN in production. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --plex-orange: #e5a00d;
+        --plex-dark: #1f2326;
+        --plex-black: #000000;
+        --plex-gold: #fbbf24;
+      }
+      body {
+        background-color: var(--plex-black);
+        color: white;
+        font-family: 'Outfit', sans-serif;
+        overflow: hidden; /* Prevent default scroll, handle in app */
+      }
+      .font-display {
+        font-family: 'Space Grotesk', sans-serif;
+      }
+      /* Hide scrollbar */
+      ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
+      }
+      .glass-panel {
+        background: rgba(31, 35, 38, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .plex-gradient-text {
+        background: linear-gradient(135deg, #e5a00d 0%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

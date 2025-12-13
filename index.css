@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@source "./index.html";
+@source "./index.tsx";
+@source "./App.tsx";
+@source "./components/**/*.{ts,tsx}";
+@source "./docs/**/*.{ts,tsx,html,md}";
+
+:root {
+  --color-red-300: #fca5a5;
+  --color-orange-400: #fb923c;
+  --color-orange-500: #f97316;
+  --color-amber-300: #fcd34d;
+  --color-yellow-200: #fef08a;
+  --color-yellow-400: #facc15;
+  --color-yellow-500: #eab308;
+  --color-yellow-700: #a16207;
+  --color-teal-200: #99f6e4;
+  --color-teal-400: #2dd4bf;
+  --color-cyan-400: #22d3ee;
+  --color-blue-200: #bfdbfe;
+  --color-blue-500: #3b82f6;
+  --color-purple-400: #c084fc;
+  --color-purple-500: #a855f7;
+  --color-purple-600: #9333ea;
+  --color-fuchsia-400: #e879f9;
+  --color-pink-200: #fbcfe8;
+  --color-pink-400: #f472b6;
+  --color-pink-500: #ec4899;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-black: #000000;
+  --color-white: #ffffff;
+}
+
+/* Force hex colours to avoid html2canvas parsing failures on oklab/oklch outputs */
+.bg-white\/5 { background-color: #ffffff0d !important; }
+.bg-white\/10 { background-color: #ffffff1a !important; }
+.border-white\/5 { border-color: #ffffff0d !important; }
+.border-white\/10 { border-color: #ffffff1a !important; }
+.text-gray-300 { color: #d1d5db !important; }
+.text-gray-400 { color: #9ca3af !important; }
+.text-gray-500 { color: #6b7280 !important; }
+.text-yellow-400 { color: #facc15 !important; }
+.text-teal-400 { color: #2dd4bf !important; }
+.text-pink-400 { color: #f472b6 !important; }

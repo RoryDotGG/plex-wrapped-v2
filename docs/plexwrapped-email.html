@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlexWrapped Access</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #0f1624;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --accent: #e5a00d;
+      --accent-strong: #f5b500;
+      --border: #1f2937;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(229,160,13,0.12), transparent 30%),
+        radial-gradient(circle at 80% 0%, rgba(168,85,247,0.12), transparent 28%),
+        linear-gradient(145deg, #070a12, var(--bg));
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    .outer {
+      width: 100%;
+      padding: 32px 12px;
+      background: transparent;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(19,25,38,0.9), rgba(11,14,22,0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+    }
+
+    .header {
+      padding: 28px 28px 12px;
+      text-align: left;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(229,160,13,0.12);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 16px;
+    }
+
+    .card {
+      margin: 0 28px 20px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, rgba(229,160,13,0.14), rgba(11,14,22,0.95));
+      padding: 24px 24px 12px;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 24px 20px;
+      background: rgba(255,255,255,0.01);
+    }
+
+    .pill {
+      flex: 1 1 120px;
+      min-width: 120px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .pill strong {
+      display: block;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .pill span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cta-block {
+      padding: 26px 28px 32px;
+      text-align: center;
+    }
+
+    .cta {
+      display: inline-block;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+      color: #0c0b0b;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(229,160,13,0.28);
+    }
+
+    .cta:hover {
+      background: linear-gradient(120deg, var(--accent-strong), var(--accent));
+    }
+
+    .support {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 0 28px 28px;
+    }
+
+    .support a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 18px 10px 24px;
+      color: #6b7280;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 640px) {
+      .container { border-radius: 0; }
+      .header, .card, .cta-block, .support { margin: 0 18px; padding: 20px 18px; }
+      .metrics { padding: 12px 18px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <table role="presentation" class="outer" aria-label="PlexWrapped email template">
+    <tr>
+      <td>
+        <div class="container">
+          <div class="header">
+            <span class="tag">PlexWrapped</span>
+            <h1>Your <span data-year>2025</span> wrap is ready</h1>
+            <p class="eyebrow">Hi <strong data-name>friend</strong>, relive your year of stories in one place.</p>
+          </div>
+
+          <div class="card">
+            <div class="hero">
+              <p style="margin: 0; color: var(--muted); font-size: 14px;">A look back at what you loved, binged, and discovered.</p>
+              <p style="margin: 12px 0 0; font-size: 18px; font-weight: 700;">See your personalised highlights, badges, and shareable cards.</p>
+            </div>
+
+            <div class="metrics">
+              <div class="pill">
+                <strong>124,500</strong>
+                <span>Minutes watched</span>
+              </div>
+              <div class="pill">
+                <strong>Top 1%</strong>
+                <span>Of most dedicated viewers</span>
+              </div>
+              <div class="pill">
+                <strong>72</strong>
+                <span>Niche score</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-block">
+            <a class="cta" data-cta href="https://plexwrapped.app/" target="_blank" rel="noreferrer">View your PlexWrapped</a>
+          </div>
+
+          <div class="support">
+            <p style="margin: 0 0 10px;">If the button does not work, copy and paste this link into your browser:</p>
+            <a data-link-fallback href="https://plexwrapped.app/">https://plexwrapped.app/</a>
+          </div>
+
+          <div class="footer">
+            You received this because you use PlexWrapped. Safe viewing.
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const year = params.get('year') || String(new Date().getFullYear());
+      const name = params.get('name') || 'friend';
+      const link = params.get('link') || 'https://plexwrapped.app/';
+      const ctaText = params.get('cta') || 'View your PlexWrapped';
+
+      document.querySelectorAll('[data-year]').forEach(el => { el.textContent = year; });
+      const nameNode = document.querySelector('[data-name]');
+      if (nameNode) nameNode.textContent = name;
+
+      const cta = document.querySelector('[data-cta]');
+      if (cta) {
+        cta.setAttribute('href', link);
+        cta.textContent = ctaText;
+      }
+
+      const fallback = document.querySelector('[data-link-fallback]');
+      if (fallback) {
+        fallback.setAttribute('href', link);
+        fallback.textContent = link;
+      }
+    })();
+  </script>
+</body>
+</html>
