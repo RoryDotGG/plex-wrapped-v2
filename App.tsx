@@ -994,9 +994,14 @@ const App: React.FC<AppProps> = ({ initialUserId, initialYear }) => {
              )}
           </div>
           <div className="absolute bottom-6 flex flex-col items-center">
-            <div className="text-[10px] text-gray-600 font-mono uppercase tracking-widest mb-2">
-               Plex Wrapped {yearFromPath}
-            </div>
+            <a
+              className="text-[10px] text-gray-600 font-mono tracking-widest mb-2 hover:text-gray-400 transition"
+              href="https://rory.gg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Created by rory.gg
+            </a>
             <div className="w-1 h-8 bg-gradient-to-b from-gray-800 to-transparent" />
           </div>
         </Slide>
