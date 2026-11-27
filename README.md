@@ -21,7 +21,7 @@ Single-page Vite + React 19 experience that renders a Plex "Wrapped" summary fro
 - `npm run deploy`: Build and deploy to Cloudflare Workers static assets (`wrapped.rory.gg`).
 
 ## Hosting
-The site is static assets on Cloudflare Workers (`wrangler.jsonc`), with single-page-application fallback so `/:userId/:year` and `/auth/plex/callback` serve `index.html`. Static asset requests are free and unlimited on the Workers free plan. Run `npx wrangler login` once before the first deploy.
+The site is static assets on Cloudflare Workers (`wrangler.jsonc`), with single-page-application fallback so `/:userId/:year` and `/auth/plex/callback` serve `index.html`. Static asset requests are free and unlimited on the Workers free plan. GitHub Actions (`.github/workflows/ci.yml`) builds every pull request and deploys `main` on push, then checks the live site. It needs the `CLOUDFLARE_API_TOKEN` repository secret (Edit Cloudflare Workers template, scoped to this account and the `rory.gg` zone). `npm run deploy` still works for a manual deploy after `npx wrangler login`.
 
 ## Auth Flow
 - The sign-in button calls `${VITE_API_BASE_URL}/auth/plex/start` with `redirect_uri=${window.location.origin}/auth/plex/callback`.

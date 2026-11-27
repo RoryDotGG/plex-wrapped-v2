@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "plex-wrapped",
+  "account_id": "c8cedd8fd232d7450dba8b679b8ec6f4",
   "compatibility_date": "2026-11-01",
   "routes": [{ "pattern": "wrapped.rory.gg", "custom_domain": true }],
   // Static assets only: requests are free and unlimited on the Workers free plan.
