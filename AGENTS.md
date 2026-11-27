@@ -4,6 +4,7 @@ Repository Guidelines
 Project Structure & Module Organisation
 ---------------------------------------
 - Entry lives in `index.tsx`, rendering `App.tsx` (landing, Plex sign-in callback and the story). Slides, the story player, the year ring and the share image live in `components/`; shared helpers, colour scenes and data fetching live in `lib.tsx`; the payload contract is `types.ts`, kept in step with the server.
+- `docs/style-guide.html` documents the design system; keep it in step with `lib.tsx`, `index.css` and `components/` when you change colours, type, elements or motion.
 - Vite config sits in `vite.config.ts`; `.env.local` is used for local secrets (keep it untracked).
 - The `@/` import alias points to the repository root for tidy imports.
 

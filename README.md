@@ -2,6 +2,9 @@
 
 Single-page Vite + React 19 experience that renders a Plex "Wrapped" summary from an API, including slides, charts, and share/download support.
 
+## Design
+The visual system (colour scenes, type, elements, data visuals, motion, copy) is documented in `docs/style-guide.html`. Open it with `npm run dev` at `/docs/style-guide.html`, or straight from disk. Update it in the same change as `lib.tsx`, `index.css` or the components it describes.
+
 ## Requirements
 - Node 20+
 - npm
