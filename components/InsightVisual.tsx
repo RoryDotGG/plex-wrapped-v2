@@ -35,7 +35,7 @@ const PrimeTime = ({ insight, data, scene }: Props<'primeTime'>) => {
             return (
               <motion.span
                 key={`${d}-${h}`}
-                className="aspect-square rounded-[3px]"
+                className="aspect-[0.62] rounded-[3px]"
                 style={{ background: peak ? scene.fg : scene.accent }}
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: m ? 0.18 + 0.82 * (m / max) : 0.07, scale: peak ? [1, 1.6, 1.25] : 1 }}
@@ -58,7 +58,59 @@ const PrimeTime = ({ insight, data, scene }: Props<'primeTime'>) => {
   );
 };
 
+const DAY_MS = 86_400_000;
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The streak as a wall calendar: whole weeks around it, every streak day stamped in order. Long streaks fall back to the year strip. */
 const Streak = ({ insight, data, scene }: Props<'streak'>) => {
+  const yearStart = Date.UTC(data.year, 0, 1);
+  const start = Math.round((Date.parse(insight.start) - yearStart) / DAY_MS);
+  const end = start + insight.days - 1;
+  const dow = (d: number) => (new Date(yearStart + d * DAY_MS).getUTCDay() + 6) % 7;
+  const from = start - dow(start) - 7;
+  const to = end + (6 - dow(end)) + 7;
+  if ((to - from + 1) / 7 > 7) return <StreakStrip insight={insight} data={data} scene={scene} active />;
+  const days = Array.from({ length: to - from + 1 }, (_, k) => from + k);
+  return (
+    <div className="w-full">
+      <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] opacity-60">
+        {'MTWTFSS'.split('').map((d, i) => (
+          <span key={i}>{d}</span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1.5">
+        {days.map((d) => {
+          const date = new Date(yearStart + d * DAY_MS);
+          const inYear = d >= 0 && d < data.ring.minutes.length;
+          const on = d >= start && d <= end;
+          const watched = inYear && data.ring.minutes[d] > 0;
+          const dom = date.getUTCDate();
+          return (
+            <motion.span
+              key={d}
+              className="flex aspect-[1.1] flex-col items-center justify-center rounded-lg font-mono text-[12px] font-bold leading-none"
+              style={{
+                background: on ? scene.accent : watched ? `${scene.fg}24` : 'transparent',
+                color: on ? 'var(--mark-fg)' : undefined,
+                boxShadow: on || watched ? undefined : `inset 0 0 0 1.5px ${scene.fg}1f`,
+                opacity: inYear ? 1 : 0.3,
+              }}
+              initial={on ? { scale: 1.8, opacity: 0, rotate: -8 } : { opacity: 0 }}
+              animate={{ scale: 1, opacity: inYear ? 1 : 0.3, rotate: 0 }}
+              transition={on ? { delay: 0.5 + (d - start) * Math.min(0.09, 1.6 / insight.days), type: 'spring', stiffness: 380, damping: 20 } : { delay: 0.15 + (d - from) * 0.008 }}
+            >
+              {dom === 1 && <span className="mb-0.5 text-[8px] uppercase opacity-80">{MONTH_SHORT[date.getUTCMonth()]}</span>}
+              {dom}
+            </motion.span>
+          );
+        })}
+      </div>
+      {insight.key && <FactCard title={titleOf(data, insight.key)} label="Kept going by" value={titleOf(data, insight.key)?.name ?? ''} scene={scene} delay={0.6 + insight.days * Math.min(0.09, 1.6 / insight.days)} />}
+    </div>
+  );
+};
+
+const StreakStrip = ({ insight, data, scene }: Props<'streak'>) => {
   const start = Math.round((Date.parse(insight.start) - Date.UTC(data.year, 0, 1)) / 86_400_000);
   const firstDow = (new Date(Date.UTC(data.year, 0, 1)).getUTCDay() + 6) % 7;
   const cells = data.ring.minutes.map((m, i) => ({ m, i, inStreak: i >= start && i < start + insight.days }));
@@ -89,20 +141,32 @@ const Streak = ({ insight, data, scene }: Props<'streak'>) => {
   );
 };
 
+/** One numbered ticket per episode, torn off in order next to the poster. */
 const Binge = ({ insight, data, scene }: Props<'binge'>) => {
   const main = titleOf(data, insight.titleKey);
-  const dots = Math.min(insight.episodes, 24);
+  const tickets = Math.min(insight.episodes, 24);
+  const step = Math.min(0.12, 2 / Math.max(1, tickets));
   return (
-    <div className="flex w-full items-center gap-5">
-      <motion.div initial={{ rotate: -8, y: 30, opacity: 0 }} animate={{ rotate: -4, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
-        <Poster title={main} className="h-48 w-32 rounded-xl shadow-2xl" />
+    <div className="flex w-full items-start gap-4">
+      <motion.div className="shrink-0" initial={{ rotate: -10, y: 40, opacity: 0 }} animate={{ rotate: -4, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
+        <Poster title={main} className="h-56 w-[150px] rounded-xl shadow-2xl" />
       </motion.div>
-      <div className="min-w-0 flex-1">
-        <div className="font-display text-6xl font-black leading-none">{hours(insight.minutes)}h</div>
-        {dots > 1 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {Array.from({ length: dots }, (_, i) => (
-              <motion.span key={i} className="h-3 w-3 rounded-full" style={{ background: scene.accent }} {...pop(i, 0.5)} />
+      <div className="min-w-0 flex-1 pt-1">
+        <div className="font-display text-[4.2rem] font-black leading-[0.85] tracking-[-0.03em]">{tickets > 1 ? insight.episodes : `${hours(insight.minutes)}h`}</div>
+        <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] opacity-80">{tickets > 1 ? `episodes · ${hours(insight.minutes)}h` : 'in one day'}</div>
+        {tickets > 1 && (
+          <div className="mt-3 grid grid-cols-5 gap-1.5">
+            {Array.from({ length: tickets }, (_, i) => (
+              <motion.span
+                key={i}
+                className="flex aspect-square items-center justify-center rounded-md font-mono text-[11px] font-bold"
+                style={{ background: scene.accent, color: 'var(--mark-fg)' }}
+                initial={{ opacity: 0, y: -16, rotate: -12 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ delay: 0.5 + i * step, type: 'spring', stiffness: 420, damping: 22 }}
+              >
+                {i === 23 && insight.episodes > 24 ? `+${insight.episodes - 23}` : i + 1}
+              </motion.span>
             ))}
           </div>
         )}
@@ -254,9 +318,15 @@ const Channels = ({ insight, scene }: Props<'channels'>) => {
   const total = insight.networks.reduce((n, x) => n + x.minutes, 0) || 1;
   return (
     <div className="w-full">
-      <div className="flex h-16 w-full gap-1 overflow-hidden rounded-2xl">
+      <div className="flex h-36 w-full gap-1 overflow-hidden rounded-3xl">
         {insight.networks.map((n, i) => (
-          <motion.div key={n.name} className="h-full" style={{ background: i === 0 ? scene.accent : scene.fg, opacity: i === 0 ? 1 : 0.5 - i * 0.08 }} initial={{ width: 0 }} animate={{ width: `${(n.minutes / total) * 100}%` }} transition={{ delay: 0.25 + i * 0.12, duration: 0.8 }} />
+          <motion.div key={n.name} className="relative h-full overflow-hidden" style={{ background: i === 0 ? scene.accent : `${scene.fg}${['', '80', '59', '40', '2b'][i] ?? '20'}` }} initial={{ width: 0 }} animate={{ width: `${(n.minutes / total) * 100}%` }} transition={{ delay: 0.25 + i * 0.12, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
+            {i === 0 && (
+              <motion.span className="absolute bottom-3 left-4 whitespace-nowrap font-display text-5xl font-black leading-none tracking-[-0.03em]" style={{ color: 'var(--mark-fg)' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
+                {n.name}
+              </motion.span>
+            )}
+          </motion.div>
         ))}
       </div>
       <ul className="mt-3 space-y-1">
@@ -277,7 +347,7 @@ const Passport = ({ insight, data, scene }: Props<'passport'>) => (
       {insight.languages.map((l, i) => (
         <motion.span
           key={l}
-          className="rounded-lg border-[3px] px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-widest"
+          className="rounded-xl border-[3px] px-4 py-2 font-mono text-lg font-bold uppercase tracking-widest"
           style={{ borderColor: i === 0 ? scene.fg : scene.accent, color: i === 0 ? scene.fg : scene.accent }}
           initial={{ opacity: 0, scale: 2.4, rotate: 0 }}
           animate={{ opacity: 1, scale: 1, rotate: [-9, 6, -4, 8, -6][i % 5] }}
@@ -287,10 +357,10 @@ const Passport = ({ insight, data, scene }: Props<'passport'>) => (
         </motion.span>
       ))}
     </div>
-    <div className="mt-5 flex justify-center gap-2">
-      {insight.foreignKeys.slice(0, 4).map((k, i) => (
+    <div className="mt-6 flex justify-center gap-2.5">
+      {insight.foreignKeys.slice(0, 3).map((k, i) => (
         <motion.div key={k} {...pop(i, 1)}>
-          <Poster title={titleOf(data, k)} className="h-24 w-16 rounded-md shadow-lg" />
+          <Poster title={titleOf(data, k)} className="h-36 w-24 rounded-lg shadow-lg" />
         </motion.div>
       ))}
     </div>
@@ -398,6 +468,13 @@ const Clock = ({ minutes, label, scene, size }: { minutes: number; label: string
       <svg width={size} height={size}>
         <circle cx={r} cy={r} r={r} fill={`${scene.fg}18`} />
         <motion.path d={path} fill={scene.accent} initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ transformOrigin: `${r}px ${r}px` }} transition={{ delay: 0.3, type: 'spring' }} />
+        {Array.from({ length: 12 }, (_, i) => {
+          const t = (i / 12) * Math.PI * 2;
+          const len = i % 3 ? 0.08 : 0.16;
+          return <line key={i} x1={r + Math.sin(t) * r * (0.9 - len)} y1={r - Math.cos(t) * r * (0.9 - len)} x2={r + Math.sin(t) * r * 0.9} y2={r - Math.cos(t) * r * 0.9} stroke={scene.fg} strokeOpacity={0.55} strokeWidth={i % 3 ? 1.5 : 3} strokeLinecap="round" />;
+        })}
+        <motion.line x1={r} y1={r} x2={r} y2={r * 0.22} stroke={scene.fg} strokeWidth={3} strokeLinecap="round" style={{ transformOrigin: `${r}px ${r}px` }} initial={{ rotate: 0 }} animate={{ rotate: share * 360 }} transition={{ delay: 0.3, duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }} />
+        <circle cx={r} cy={r} r={4} fill={scene.fg} />
       </svg>
       <span className="font-mono text-xs uppercase tracking-wider">{label}</span>
     </div>
@@ -407,8 +484,8 @@ const Clock = ({ minutes, label, scene, size }: { minutes: number; label: string
 const Pauses = ({ insight, data, scene }: Props<'pauses'>) => (
   <div className="w-full">
     <div className="flex items-end justify-center gap-8">
-      <Clock minutes={insight.perHour} label="you" scene={scene} size={insight.longest ? 130 : 150} />
-      <Clock minutes={insight.serverPerHour} label="server" scene={{ ...scene, accent: scene.fg }} size={insight.longest ? 86 : 100} />
+      <Clock minutes={insight.perHour} label="you" scene={scene} size={insight.longest ? 156 : 180} />
+      <Clock minutes={insight.serverPerHour} label="server" scene={{ ...scene, accent: scene.fg }} size={insight.longest ? 96 : 112} />
     </div>
     {insight.longest && (
       <FactCard title={titleOf(data, insight.longest.key)} label={`Longest break · ${insight.longest.minutes >= 90 ? `${hours(insight.longest.minutes)}h` : `${insight.longest.minutes} min`}`} value={titleOf(data, insight.longest.key)?.name ?? ''} scene={scene} />
@@ -419,15 +496,17 @@ const Pauses = ({ insight, data, scene }: Props<'pauses'>) => (
 const Devices = ({ insight, scene }: Props<'devices'>) => {
   const max = Math.max(...insight.devices.map((d) => d.plays));
   return (
-    <ul className="w-full space-y-2.5">
+    <ul className="w-full space-y-3">
       {insight.devices.map((d, i) => (
-        <li key={d.name}>
-          <div className="mb-1 flex justify-between font-mono text-xs">
-            <span className="truncate">{d.name}</span>
-            <span className="opacity-70">{int(d.plays)} plays</span>
+        <motion.li key={d.name} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.1 }}>
+          <div className="mb-1 flex items-baseline justify-between gap-3">
+            <span className={`truncate font-display font-extrabold leading-tight ${i === 0 ? 'text-3xl' : 'text-lg'}`}>{d.name}</span>
+            <span className="shrink-0 font-mono text-xs opacity-75">{int(d.plays)} plays</span>
           </div>
-          <motion.div className="h-3 rounded-full" style={{ background: i === 0 ? scene.accent : `${scene.fg}55` }} initial={{ width: 0 }} animate={{ width: `${(d.plays / max) * 100}%` }} transition={{ delay: 0.3 + i * 0.1, duration: 0.8 }} />
-        </li>
+          <div className={`overflow-hidden rounded-full ${i === 0 ? 'h-7' : 'h-4'}`} style={{ background: `${scene.fg}18` }}>
+            <motion.div className="h-full rounded-full" style={{ background: i === 0 ? scene.accent : `${scene.fg}66` }} initial={{ width: 0 }} animate={{ width: `${(d.plays / max) * 100}%` }} transition={{ delay: 0.3 + i * 0.1, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
+          </div>
+        </motion.li>
       ))}
     </ul>
   );
@@ -437,7 +516,7 @@ const Graveyard = ({ insight, data, scene }: Props<'graveyard'>) => (
   <div className="grid w-full grid-cols-3 gap-2.5">
     {insight.shows.slice(0, 6).map((s, i) => (
       <motion.div key={s.key} className="flex flex-col items-center overflow-hidden rounded-t-[999px] rounded-b-lg px-2 pb-2 pt-4 text-center" style={{ background: scene.soft }} initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.12, type: 'spring', stiffness: 140, damping: 16 }}>
-        <Poster title={titleOf(data, s.key)} className="h-16 w-11 rounded grayscale" />
+        <Poster title={titleOf(data, s.key)} className="h-24 w-16 rounded-md grayscale" />
         <span className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight">{titleOf(data, s.key)?.name}</span>
         <span className="font-mono text-[10px] opacity-70">RIP ep {s.episodes}</span>
       </motion.div>

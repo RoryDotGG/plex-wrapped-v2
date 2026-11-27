@@ -138,9 +138,31 @@ th { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.12
 .lb .bar.you > span > span:first-child { color: var(--bg); }
 .heat { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
 .heat i { aspect-ratio: 1; border-radius: 2px; background: var(--accent); }
-.dots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.dots i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 18%, transparent); }
-.dots i.on { background: var(--accent); }
+.seats { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.seats div { display: flex; gap: 6px; }
+.seats i { width: 26px; height: 22px; border-radius: 10px 10px 4px 4px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.seats i.on { background: var(--accent); }
+.seats i.you { background: var(--fg); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal i { aspect-ratio: 1.1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 700 11px var(--mono); font-style: normal; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 12%, transparent); }
+.cal i.w { background: color-mix(in srgb, var(--fg) 14%, transparent); box-shadow: none; }
+.cal i.on { background: var(--accent); color: var(--mark-fg); box-shadow: none; }
+.tickets { display: grid; grid-template-columns: repeat(5, 30px); gap: 5px; }
+.tickets i { aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--mark-fg); font: 700 11px var(--mono); font-style: normal; }
+.ledger div { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid color-mix(in srgb, var(--fg) 22%, transparent); padding: 6px 0; }
+.ledger b { font: 800 1.7rem/1 var(--display); letter-spacing: -0.02em; }
+.ledger span { font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.75; }
+.back { position: relative; isolation: isolate; min-height: 170px; }
+.back > * { position: relative; }
+.ghost { position: absolute !important; z-index: -1; right: -14px; bottom: -26px; font: 800 9rem/0.78 var(--display); letter-spacing: -0.05em; font-variation-settings: "wdth" 75; color: var(--soft); white-space: nowrap; animation: drift 14s ease-in-out infinite alternate; }
+.tape { position: absolute !important; left: -15%; width: 130%; overflow: hidden; background: var(--accent); color: var(--mark-fg); }
+.tape.fg { background: var(--fg); color: var(--bg); }
+.tape div { display: flex; width: max-content; padding: 6px 0; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 0.2em; white-space: nowrap; animation: tape 28s linear infinite; }
+.motif { position: absolute !important; z-index: -1; pointer-events: none; }
+@keyframes tape { to { transform: translateX(-50%); } }
+@keyframes drift { to { transform: translateX(-12%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ghost, .tape div, .motif g { animation: none !important; } }
 .odo { display: inline-flex; font: 800 4.5rem/1 var(--display); letter-spacing: -0.05em; font-variation-settings: "wdth" 75; font-variant-numeric: tabular-nums; }
 .odo .d { display: inline-block; height: 1em; overflow: hidden; }
 .odo .d span { display: flex; flex-direction: column; }
@@ -174,7 +196,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
 <header class="top">
   <nav aria-label="Sections">
-    <a href="#principles">Principles</a><a href="#scenes">Scenes</a><a href="#type">Type</a><a href="#elements">Elements</a>
+    <a href="#principles">Principles</a><a href="#scenes">Scenes</a><a href="#type">Type</a><a href="#elements">Elements</a><a href="#back">Back layer</a>
     <a href="#visuals">Data visuals</a><a href="#motion">Motion</a><a href="#layout">Layout</a><a href="#story">Story</a>
     <a href="#share">Share image</a><a href="#copy">Copy</a><a href="#a11y">Access</a><a href="#refs">References</a>
   </nav>
@@ -193,7 +215,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
   <!-- PRINCIPLES -->
   <section id="principles">
     <div class="kicker">01 · Principles</div>
-    <h2 class="sec">Five rules the whole thing hangs on</h2>
+    <h2 class="sec">The rules the whole thing hangs on</h2>
     <p class="lede">When a new slide or insight is unclear, these settle it.</p>
     <div class="grid">
       <div class="card"><h4>One scene per slide</h4><p>Each slide owns a full colour scene. The background swaps with the story, so colour is the rhythm, not decoration.</p></div>
@@ -201,6 +223,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       <div class="card"><h4>The number is the hero</h4><p>Lead with a fact from the payload, set huge. Copy explains it. No number, no slide.</p></div>
       <div class="card"><h4>Always a second fact</h4><p>A number alone is flat. Every slide adds one thing only this person gets: a rival's name, a date, a title, or where they sit on the server. Same sentence for everyone means the slide is not finished.</p></div>
       <div class="card"><h4>Show it, then say it</h4><p>Every insight gets its own visual: a ring, a grid, a dial. The detail line sits under it and never repeats the headline.</p></div>
+      <div class="card"><h4>Every slide has a back layer</h4><p>Behind the content sits one flat layer in the scene's own colours: a ghost of the number, a printed tape, or one big poster shape cut off by the edge. It gives depth without glows, blurs or lens effects, and never carries information the front doesn't.</p></div>
       <div class="card"><h4>Posters and people are real</h4><p>Artwork comes from TVDB and avatars from Plex. When either is missing, the fallback is typographic, never a grey box.</p></div>
     </div>
   </section>
@@ -292,7 +315,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       </div>
       <div class="card">
         <div class="stage" style="container-type:inline-size"><div class="tiles" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div class="tile"><b>1,204</b><span>plays</span></div><div class="tile"><b>389</b><span>titles</span></div><div class="tile"><b>311</b><span>days with something on</span></div></div></div>
-        <h4>Stat tile</h4><p>Three across, radius 16px, padding 12px, on <code>soft</code>. A big value over an 11px label at 0.75 opacity. Used on Total and Persona.</p>
+        <h4>Stat tile</h4><p>Three across, radius 16px, padding 12px, on <code>soft</code>. A big value over an 11px label at 0.75 opacity. Used on Persona.</p>
       </div>
       <div class="card">
         <div class="stage" style="flex-direction:row;flex-wrap:wrap;align-items:center">
@@ -307,10 +330,8 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
         <h4>Play pill</h4><p>The intro's call to action: accent pill with a circular <code>bg</code> well and a solid triangle. It springs in at 1.4s.</p>
       </div>
       <div class="card">
-        <div class="stage" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px">
-          <span class="chip" style="background:var(--accent);color:var(--bg);font-size:1.25rem">Drama</span><span class="chip" style="font-size:1.15rem">Comedy</span><span class="chip" style="font-size:1.05rem">Crime</span><span class="chip" style="font-size:.95rem">Sci-Fi</span>
-        </div>
-        <h4>Genre chips</h4><p>The first is filled with the accent, the rest sit on <code>soft</code>. Each one steps down 0.1rem from 1.25rem, so the list reads as a ranking.</p>
+        <div class="stage ledger"><div><b>1,204</b><span>plays</span></div><div><b>389</b><span>titles</span></div><div><b>311</b><span>days with something on</span></div></div>
+        <h4>Ledger</h4><p>Editorial ruled rows: a 2.1rem display value on the left, its mono label on the right, a 2px rule in <code>fg</code> at 22% above each. Rows slide in from the left 0.12s apart. Used for the facts under the total.</p>
       </div>
       <div class="card">
         <div class="stage" style="flex-direction:row;align-items:center;gap:14px">
@@ -342,9 +363,33 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
     </div>
   </section>
 
+  <!-- BACK LAYER -->
+  <section id="back">
+    <div class="kicker">05 · Back layer</div>
+    <h2 class="sec">Flat shapes behind the story</h2>
+    <p class="lede">Every slide gets one of these behind its content, from <code>components/Decor.tsx</code>. They sit at <code>z-index: -1</code> inside the slide (the slide is <code>isolate</code>), use only <code>soft</code>, <code>accent</code> and <code>fg</code>, are <code>aria-hidden</code>, and stop moving under reduced motion.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="stage back" style="justify-content:flex-start"><span class="ghost">346</span><div class="kicker">This year you watched</div><div class="headline" style="font-size:1.6rem;margin:0">The number, <span class="mark">again</span></div></div>
+        <h4>Ghost</h4><p>Oversized display type (wdth 75, 10 to 17rem) in <code>soft</code>, bleeding off an edge and drifting 12% sideways over 14s. It echoes the slide's number: the stat on even insights, the rank on the leaderboard, the month on the ring. Values over seven characters get no ghost.</p>
+      </div>
+      <div class="card">
+        <div class="stage back"><div class="tape" style="transform:rotate(-4deg);top:34%"><div><span>Severance&nbsp;&nbsp;/&nbsp;&nbsp;Slow Horses&nbsp;&nbsp;/&nbsp;&nbsp;The Bear&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Severance&nbsp;&nbsp;/&nbsp;&nbsp;Slow Horses&nbsp;&nbsp;/&nbsp;&nbsp;The Bear&nbsp;&nbsp;/&nbsp;&nbsp;</span></div></div><div class="tape fg" style="transform:rotate(5deg);top:52%"><div><span>Drama&nbsp;&nbsp;/&nbsp;&nbsp;Comedy&nbsp;&nbsp;/&nbsp;&nbsp;Crime&nbsp;&nbsp;/&nbsp;&nbsp;Sci-Fi&nbsp;&nbsp;/&nbsp;&nbsp;</span><span>Drama&nbsp;&nbsp;/&nbsp;&nbsp;Comedy&nbsp;&nbsp;/&nbsp;&nbsp;Crime&nbsp;&nbsp;/&nbsp;&nbsp;Sci-Fi&nbsp;&nbsp;/&nbsp;&nbsp;</span></div></div></div>
+        <h4>Tape</h4><p>A printed band 130% wide, tilted -7° to 8°, that wipes in from the left (clip-path, 0.9s) and then scrolls forever (28s a loop). Mono 13px uppercase with <code>/</code> separators, or display 900 at 1.875rem for genres. <code>accent</code> with the mark text colour, or <code>fg</code> on <code>bg</code>. On Total (your top titles), Number one, Top five (genres) and Persona (titles and genres, crossed).</p>
+      </div>
+      <div class="card">
+        <div class="stage back" style="min-height:170px"><svg class="motif" viewBox="0 0 100 100" style="width:150%;right:-75%;top:-10%" aria-hidden="true"><g fill="none" stroke="var(--soft)" stroke-width="3.2"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="14"/></g></svg><svg class="motif" viewBox="0 0 100 100" style="width:70%;left:-14%;bottom:-30%" aria-hidden="true"><g style="transform-origin:50px 50px;animation:spin 60s linear infinite"><path id="burst" fill="var(--soft)"/></g></svg></div>
+        <h4>Motif</h4><p>One big flat shape in <code>soft</code>, cut off by the slide edge like a screen print: <b>rings</b> (Total), <b>stripes</b> (Top five), <b>burst</b> (Persona, turning once a minute), and for odd insights in turn <b>rings, arch, dots, burst, orb, stripes</b>. Each draws in on arrival (scale, stroke or slide) on the shared ease.</p>
+      </div>
+      <div class="card">
+        <h4>Insight rhythm</h4><p>Insights alternate two compositions so a run of seven never repeats. <b>Even</b>: kicker, headline, visual, detail, over a ghost of the stat. <b>Odd</b>: kicker, visual, then the headline and detail set low, over a motif, with the headline arriving 0.4s later so the visual lands first.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- VISUALS -->
   <section id="visuals">
-    <div class="kicker">05 · Data visuals</div>
+    <div class="kicker">06 · Data visuals</div>
     <h2 class="sec">Charts that feel like objects</h2>
     <p class="lede">Each visual uses the scene's accent for "you" and <code>fg</code> at low alpha for everything else. Comparisons with the server draw the server version smaller and in <code>fg</code>, never in a second colour.</p>
     <div class="grid">
@@ -369,8 +414,16 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
         <h4>Leaderboard</h4><p>Top seven. Bars scale to the leader and never go under 4%. Your row is the accent with the name "You"; if you rank below seven, you replace row seven with your real rank.</p>
       </div>
       <div class="card">
-        <div class="stage"><div class="dots" id="dots"></div></div>
-        <h4>People dots</h4><p>One 16px dot per person on the server, accent for those who watched it. Used on the server top title slide.</p>
+        <div class="stage"><div class="seats" id="seats" role="img" aria-label="5 of 17 seats taken"></div></div>
+        <h4>Seats</h4><p>The server as a cinema: one seat per person (28 × 24px, radius 10px over 4px) in rows of up to nine, curving up at the ends towards the screen. Viewers fill from the front centre in the accent; your seat is <code>fg</code> and labelled. Used on the server top title slide.</p>
+      </div>
+      <div class="card">
+        <div class="stage"><div class="cal" id="cal" aria-hidden="true"></div></div>
+        <h4>Streak calendar</h4><p>The streak as whole Monday-to-Sunday weeks, with a week either side. Streak days are stamped in the accent one by one (scale 1.8 to 1); other watched days sit on <code>fg</code> at 14%, empty days are outlined. The 1st of a month carries its name. Streaks over five weeks fall back to the year strip.</p>
+      </div>
+      <div class="card">
+        <div class="stage" style="flex-direction:row;align-items:center;gap:14px"><div class="poster" style="width:70px;transform:rotate(-4deg);background:linear-gradient(160deg,#3a5a7a,#0d1b2a)"></div><div><b style="font:800 3rem/.85 var(--display)">7</b><div class="mono" style="font-size:10px;text-transform:uppercase;opacity:.8;margin:4px 0 8px">episodes · 2.9h</div><div class="tickets" id="tickets"></div></div></div>
+        <h4>Episode tickets</h4><p>The big day as one numbered ticket per episode (up to 24, the last reading <code>+N</code>), dropping in next to the poster, the whole run inside about two seconds.</p>
       </div>
       <div class="card">
         <h4>Fact card</h4><p>A <code>soft</code> tile under a chart: a small poster, a mono label and one title in display 800. It names the title behind a pattern (the streak, the latest start, the longest pause) so the detail line is free for a different fact.</p>
@@ -384,7 +437,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- MOTION -->
   <section id="motion">
-    <div class="kicker">06 · Motion</div>
+    <div class="kicker">07 · Motion</div>
     <h2 class="sec">Springs in, blur out</h2>
     <p class="lede">Framer Motion drives everything. Entrances are springs, so things arrive with weight; progress fills use one shared ease. Press a row to see the curve. The spring rows are simulated here from the same stiffness and damping (mass 1).</p>
     <div class="scroll"><table id="motionTable">
@@ -397,15 +450,16 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       <div class="card"><h4>Landing ring</h4><p>A made-up year drawn by <code>drawRing</code> that pulses like a waveform: three swells (3, 5 and 11 per turn) travel round the ring, cubed so the troughs drop away, and each spoke flickers on its own phase.</p></div>
       <div class="card"><h4>Loading to story</h4><p>When the data lands, the loading ring's waveform keeps playing at its normal speed for a 0.8s beat, then the loading screen leaves like a slide change (scale 0.96, blur 8px, 0.45s) over the first slide, still moving as it goes. It never morphs into the reader's data: sparse years end ragged. Under reduced motion the ring is still and the screen just fades.</p></div>
       <div class="card"><h4>Persona reveal</h4><p>The name scrambles through <code>A to Z # % &amp; *</code> and locks in left to right over 1.4s, then 26 confetti pieces burst at 1.9s.</p></div>
-      <div class="card"><h4>Number one</h4><p>The poster spins in from -20° at 0.4 scale and then tilts with the pointer, up to 12° and 16°, through a soft spring.</p></div>
+      <div class="card"><h4>Number one</h4><p>A 19rem accent "1" rises behind the poster from the top right, a tape of the title and its hours crosses behind it, then the poster spins in from -20° at 0.4 scale and tilts with the pointer, up to 12° and 16°, through a soft spring.</p></div>
+      <div class="card"><h4>Back layer</h4><p>Ghosts slide in 60px over 1.4s and then drift 12% for good. Tapes wipe in over 0.9s and scroll on a 28s loop. Motifs draw in once; the burst keeps turning, once a minute. Together they keep a held slide alive without moving the content.</p></div>
     </div>
     <h3>Reduced motion</h3>
-    <p class="lede" style="margin-bottom:0"><code>MotionConfig reducedMotion="user"</code> turns transforms off across the story. The poster wall stops, the landing ring holds one still frame, the ring draws complete, counters show their final value and the scramble is skipped. Opacity fades still run, so nothing pops.</p>
+    <p class="lede" style="margin-bottom:0"><code>MotionConfig reducedMotion="user"</code> turns transforms off across the story. The poster wall stops, the landing ring holds one still frame, the ring draws complete, counters show their final value and the scramble is skipped. Ghosts, tapes and the burst hold still. Opacity fades still run, so nothing pops.</p>
   </section>
 
   <!-- LAYOUT -->
   <section id="layout">
-    <div class="kicker">07 · Layout and interaction</div>
+    <div class="kicker">08 · Layout and interaction</div>
     <h2 class="sec">A phone, even on a desktop</h2>
     <div class="pair">
       <div class="card">
@@ -421,12 +475,13 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       <div class="card">
         <h4>Slide anatomy</h4>
         <div class="spec">
+          <div><span>0. Back layer</span><span>behind everything, <code>z-index: -1</code></span></div>
           <div><span>1. Kicker</span><span>top</span></div>
           <div><span>2. Headline</span><span>8px under the kicker</span></div>
           <div><span>3. Visual</span><span><code>my-auto</code>, takes the slack</span></div>
           <div><span>4. Detail or tiles</span><span>bottom</span></div>
         </div>
-        <p>Big-number slides centre everything instead (<code>my-auto</code> on the whole group).</p>
+        <p>Big-number slides centre everything instead (<code>my-auto</code> on the whole group). Odd insights move the headline and detail under the visual.</p>
       </div>
     </div>
     <h3>Controls</h3>
@@ -444,7 +499,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- STORY -->
   <section id="story">
-    <div class="kicker">08 · The story</div>
+    <div class="kicker">09 · The story</div>
     <h2 class="sec">Slide order and timing</h2>
     <p class="lede">Built by <code>buildSlides</code>. A slide with no data is left out rather than shown empty. Up to seven insights are chosen by score on the server.</p>
     <div class="map" id="map"></div>
@@ -452,7 +507,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- SHARE -->
   <section id="share">
-    <div class="kicker">09 · Share image</div>
+    <div class="kicker">10 · Share image</div>
     <h2 class="sec">1080 × 1920, drawn on a canvas</h2>
     <div class="pair">
       <canvas id="poster" width="1080" height="1920" style="width:100%;max-width:300px;border-radius:18px;box-shadow:0 30px 80px -15px rgba(0,0,0,.6);transform:rotate(-2deg);justify-self:center" aria-label="Sample share image"></canvas>
@@ -473,7 +528,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- COPY -->
   <section id="copy">
-    <div class="kicker">10 · Copy</div>
+    <div class="kicker">11 · Copy</div>
     <h2 class="sec">Talk like a friend who checked the numbers</h2>
     <p class="lede">Second person, UK English, short. Warm and a little cheeky, never mean. Every claim comes from the payload.</p>
     <div class="pair"><div class="do"><b>Do</b><span class="mark" style="font-weight:700">October</span> was your month</div><div class="dont"><b>Don't</b>Your Monthly Viewing Peak Occurred In October!</div></div>
@@ -495,7 +550,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- ACCESSIBILITY -->
   <section id="a11y">
-    <div class="kicker">11 · Accessibility</div>
+    <div class="kicker">12 · Accessibility</div>
     <h2 class="sec">Checks a slide has to pass</h2>
     <div class="grid">
       <div class="card"><h4>Contrast</h4><p><code>fg</code> on <code>bg</code> clears 4.5:1 in every scene. Marks are large text, so they need 3:1. The scene cards above show where each one stands.</p></div>
@@ -509,7 +564,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 
   <!-- REFERENCES -->
   <section id="refs">
-    <div class="kicker">12 · References</div>
+    <div class="kicker">13 · References</div>
     <h2 class="sec">Where it all lives</h2>
     <div class="pair">
       <div class="card">
@@ -519,9 +574,10 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
           <div><a href="../lib.tsx">lib.tsx:28</a><span>sceneVars, mark text colour</span></div>
           <div><a href="../lib.tsx">lib.tsx:56</a><span>Marked</span></div>
           <div><a href="../lib.tsx">lib.tsx:107</a><span>Poster, Avatar</span></div>
-          <div><a href="../index.css">index.css</a><span>fonts, .mark, .poster, .grain, wall</span></div>
+          <div><a href="../index.css">index.css</a><span>fonts, .mark, .poster, .grain, wall, drift, tape</span></div>
           <div><a href="../components/Story.tsx">components/Story.tsx</a><span>frame, controls, transitions</span></div>
           <div><a href="../components/Slides.tsx">components/Slides.tsx</a><span>Kicker, Headline, Detail, slides, order</span></div>
+          <div><a href="../components/Decor.tsx">components/Decor.tsx</a><span>Ghost, Tape, Motif</span></div>
           <div><a href="../components/InsightVisual.tsx">components/InsightVisual.tsx</a><span>19 insight visuals, KICKERS</span></div>
           <div><a href="../components/YearRing.tsx">components/YearRing.tsx</a><span>drawRing, YearRing</span></div>
           <div><a href="../components/sharePoster.ts">components/sharePoster.ts</a><span>share image</span></div>
@@ -749,7 +805,18 @@ $('#heat').innerHTML = heat.map((m, i) => `<i style="opacity:${m ? 0.18 + 0.82 *
 const LB = [['mike', 41000], ['You', 20743], ['ellie', 18100], ['sam_b', 9400], ['jo', 5200]];
 $('#lb').innerHTML = LB.map(([n, m], i) => `<div><span class="n">${i + 1}</span><span class="avatar" style="width:26px;height:26px;font-size:10px;${n === 'You' ? 'box-shadow:0 0 0 3px var(--accent)' : 'background:var(--soft);color:var(--fg)'}">${n.slice(0, 2).toUpperCase()}</span><span class="bar ${n === 'You' ? 'you' : ''}"><i data-w="${Math.max(4, (m / LB[0][1]) * 100)}" style="transition-delay:${i * 90}ms"></i><span><span>${n}</span><span class="mono" style="font-size:11px;font-weight:500">${hours(m)}h</span></span></span></div>`).join('');
 
-$('#dots').innerHTML = Array.from({ length: 30 }, (_, i) => `<i class="${i < 19 ? 'on' : ''}"></i>`).join('');
+// Seats: 17 people, 5 watched, filled from the front centre, rows curving up at the ends.
+{
+  const people = 17, viewers = 5, cols = 7;
+  const seats = Array.from({ length: people }, (_, i) => { const row = Math.floor(i / cols); const inRow = Math.min(cols, people - row * cols); return { i, row, dx: (i % cols) - (inRow - 1) / 2 }; });
+  const on = new Set([...seats].sort((a, b) => a.row - b.row || Math.abs(a.dx) - Math.abs(b.dx)).slice(0, viewers).map((s) => s.i));
+  $('#seats').innerHTML = Array.from({ length: Math.ceil(people / cols) }, (_, r) => `<div>${seats.filter((s) => s.row === r).map((s) => `<i class="${on.has(s.i) ? 'on' : ''}" style="margin-top:${(((cols - 1) / 2) ** 2 - s.dx * s.dx) * 1.6}px"></i>`).join('')}</div>`).join('');
+}
+// Streak calendar: 9 to 29 June, streak 15 to 20.
+$('#cal').innerHTML = 'MTWTFSS'.split('').map((d) => `<span class="mono" style="font-size:10px;opacity:.6;text-align:center">${d}</span>`).join('') +
+  Array.from({ length: 21 }, (_, k) => { const d = 9 + k; const on = d >= 15 && d <= 20; return `<i class="${on ? 'on' : [10, 11, 13, 22, 25, 28].includes(d) ? 'w' : ''}">${d}</i>`; }).join('');
+$('#tickets').innerHTML = Array.from({ length: 7 }, (_, i) => `<i>${i + 1}</i>`).join('');
+$('#burst').setAttribute('d', Array.from({ length: 36 }, (_, i) => { const r = i % 2 ? 38 : 48, a = (i / 36) * Math.PI * 2 - Math.PI / 2; return `${i ? 'L' : 'M'}${(50 + Math.cos(a) * r).toFixed(2)} ${(50 + Math.sin(a) * r).toFixed(2)}`; }).join(' ') + 'Z');
 
 // Odometer.
 const odo = () => {
