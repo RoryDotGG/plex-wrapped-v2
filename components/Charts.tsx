@@ -9,7 +9,8 @@ import {
   Tooltip,
   AreaChart,
   Area,
-  LabelList
+  LabelList,
+  Rectangle
 } from 'recharts';
 
 interface GenreData {
@@ -48,7 +49,7 @@ export const GenreChart: React.FC<{ data: GenreData[] }> = ({ data }) => {
             dataKey="percent" 
             radius={[0, 6, 6, 0]} 
             barSize={32} 
-            background={{ fill: 'rgba(255,255,255,0.05)', radius: [0, 6, 6, 0] }}
+            background={<Rectangle fill="rgba(255,255,255,0.05)" radius={[0, 6, 6, 0]} />}
           >
             {data.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={entry.color} />
