@@ -10,8 +10,18 @@ const pop = (i: number, base = 0.25) => ({
   transition: { delay: base + i * 0.08, type: 'spring' as const, stiffness: 240, damping: 18 },
 });
 
+const FactCard = ({ title, label, value, scene, delay = 0.9 }: { title?: ReturnType<typeof titleOf>; label: string; value: string; scene: Scene; delay?: number }) => (
+  <motion.div className="mt-5 flex items-center gap-3 rounded-2xl p-3" style={{ background: scene.soft }} {...pop(0, delay)}>
+    <Poster title={title} className="h-14 w-10 shrink-0 rounded" />
+    <div className="min-w-0">
+      <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">{label}</div>
+      <div className="truncate font-display text-xl font-extrabold leading-tight">{value}</div>
+    </div>
+  </motion.div>
+);
+
 const HOUR_TICKS = [0, 6, 12, 18];
-const PrimeTime = ({ insight, scene }: Props<'primeTime'>) => {
+const PrimeTime = ({ insight, data, scene }: Props<'primeTime'>) => {
   const max = Math.max(1, ...insight.grid.flat());
   return (
     <div className="w-full">
@@ -41,6 +51,9 @@ const PrimeTime = ({ insight, scene }: Props<'primeTime'>) => {
           <span key={h}>{h === 0 ? '12am' : h === 12 ? '12pm' : h < 12 ? `${h}am` : `${h - 12}pm`}</span>
         ))}
       </div>
+      {insight.latest && (
+        <FactCard title={titleOf(data, insight.latest.key)} label={`Latest start · ${insight.latest.time}, ${new Date(`${insight.latest.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`} value={titleOf(data, insight.latest.key)?.name ?? ''} scene={scene} delay={1.2} />
+      )}
     </div>
   );
 };
@@ -71,6 +84,7 @@ const Streak = ({ insight, data, scene }: Props<'streak'>) => {
         <span>Jul</span>
         <span>Dec</span>
       </div>
+      {insight.key && <FactCard title={titleOf(data, insight.key)} label="Kept going by" value={titleOf(data, insight.key)?.name ?? ''} scene={scene} delay={1.4} />}
     </div>
   );
 };
@@ -106,9 +120,9 @@ const Binge = ({ insight, data, scene }: Props<'binge'>) => {
   );
 };
 
-const Split = ({ left, right, share, scene }: { left: string; right: string; share: number; scene: Scene }) => (
+const Split = ({ left, right, share, scene, height = 'h-24' }: { left: string; right: string; share: number; scene: Scene; height?: string }) => (
   <div className="w-full">
-    <div className="flex h-24 w-full overflow-hidden rounded-2xl" style={{ background: `${scene.fg}1f` }}>
+    <div className={`flex ${height} w-full overflow-hidden rounded-2xl`} style={{ background: `${scene.fg}1f` }}>
       <motion.div className="h-full" style={{ background: scene.accent }} initial={{ width: 0 }} animate={{ width: `${share * 100}%` }} transition={{ delay: 0.3, duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
     </div>
     <div className="mt-2 flex justify-between font-mono text-xs uppercase tracking-wider opacity-80">
@@ -118,7 +132,36 @@ const Split = ({ left, right, share, scene }: { left: string; right: string; sha
   </div>
 );
 
-const Weekend = ({ insight, scene }: Props<'weekend'>) => <Split left={`Weekends ${Math.round(insight.share * 100)}%`} right="Weekdays" share={insight.share} scene={scene} />;
+const Weekend = ({ insight, scene }: Props<'weekend'>) => {
+  const days = insight.days;
+  if (!days?.length) return <Split left={`Weekends ${Math.round(insight.share * 100)}%`} right="Weekdays" share={insight.share} scene={scene} />;
+  const max = Math.max(1, ...days);
+  const peak = days.indexOf(max);
+  return (
+    <div className="w-full">
+      <div className="flex h-44 items-end gap-2">
+        {days.map((m, d) => (
+          <div key={d} className="flex h-full flex-1 flex-col justify-end">
+            <motion.div
+              className="w-full rounded-t-lg"
+              style={{ background: d >= 5 ? scene.accent : `${scene.fg}${d === peak ? 'aa' : '40'}`, transformOrigin: 'bottom' }}
+              initial={{ height: 0 }}
+              animate={{ height: `${Math.max(3, (m / max) * 100)}%` }}
+              transition={{ delay: 0.25 + d * 0.07, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2 font-mono text-[11px] uppercase">
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, d) => (
+          <span key={l} className={`flex-1 text-center ${d === peak ? 'font-bold' : 'opacity-60'}`}>
+            {l}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const TimeMachine = ({ insight, data, scene }: Props<'timeMachine'>) => {
   const years = insight.years;
@@ -173,11 +216,28 @@ const Dial = ({ share, label, scene, size = 180 }: { share: number; label: strin
   );
 };
 
-const WeekOne = ({ insight, scene }: Props<'weekOne'>) => (
-  <div className="flex w-full justify-center">
-    <Dial share={insight.share} label="of your episodes, within a week of airing" scene={scene} />
-  </div>
-);
+const WeekOne = ({ insight, data, scene }: Props<'weekOne'>) => {
+  const shows = insight.shows ?? [];
+  if (!shows.length) {
+    return (
+      <div className="flex w-full justify-center">
+        <Dial share={insight.share} label="of your episodes, within a week of airing" scene={scene} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex w-full flex-wrap justify-center gap-3">
+      {shows.slice(0, 6).map((s, i) => (
+        <motion.div key={s.key} className={`relative ${shows.length === 4 ? 'w-[22%]' : 'w-[30%]'}`} {...pop(i, 0.25)}>
+          <Poster title={titleOf(data, s.key)} className="aspect-[2/3] w-full rounded-lg shadow-lg" />
+          <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-bold" style={{ background: s.key === insight.fastestKey ? scene.fg : scene.accent, color: scene.bg }}>
+            {s.key === insight.fastestKey ? `${Math.max(1, Math.round(insight.fastestHours ?? 0))}h after` : `${s.episodes} ep${s.episodes === 1 ? '' : 's'}`}
+          </span>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
 
 const GenreShift = ({ insight, scene }: Props<'genreShift'>) => (
   <div className="grid w-full grid-cols-2 gap-2.5">
@@ -296,7 +356,30 @@ const Rewatch = ({ insight, data }: Props<'rewatch'>) => {
   );
 };
 
-const Finisher = ({ insight, scene }: Props<'finisher'>) => (
+const Finisher = ({ insight, data, scene }: Props<'finisher'>) => {
+  const quits = insight.quits ?? [];
+  if (insight.share < insight.serverShare && quits.length) {
+    return (
+      <ul className="w-full space-y-3">
+        {quits.slice(0, 4).map((q, i) => (
+          <motion.li key={q.key} className="flex items-center gap-3" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.12 }}>
+            <Poster title={titleOf(data, q.key)} className="h-[60px] w-10 shrink-0 rounded-md" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold">{titleOf(data, q.key)?.name}</div>
+              <div className="relative mt-1.5 h-2.5 rounded-full" style={{ background: `${scene.fg}22` }}>
+                <motion.div className="absolute inset-y-0 left-0 rounded-full" style={{ background: scene.accent }} initial={{ width: 0 }} animate={{ width: `${Math.max(2, q.percent)}%` }} transition={{ delay: 0.5 + i * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} />
+              </div>
+            </div>
+            <span className="w-14 text-right font-mono text-xs opacity-80">stopped {q.percent}%</span>
+          </motion.li>
+        ))}
+      </ul>
+    );
+  }
+  return <FinisherDials insight={insight} scene={scene} />;
+};
+
+const FinisherDials = ({ insight, scene }: Pick<Props<'finisher'>, 'insight' | 'scene'>) => (
   <div className="flex w-full justify-center gap-6">
     <Dial share={insight.share} label="finished" scene={scene} size={170} />
     <div className="self-center opacity-70">
@@ -321,10 +404,15 @@ const Clock = ({ minutes, label, scene, size }: { minutes: number; label: string
   );
 };
 
-const Pauses = ({ insight, scene }: Props<'pauses'>) => (
-  <div className="flex w-full items-end justify-center gap-8">
-    <Clock minutes={insight.perHour} label="you" scene={scene} size={150} />
-    <Clock minutes={insight.serverPerHour} label="server" scene={{ ...scene, accent: scene.fg }} size={100} />
+const Pauses = ({ insight, data, scene }: Props<'pauses'>) => (
+  <div className="w-full">
+    <div className="flex items-end justify-center gap-8">
+      <Clock minutes={insight.perHour} label="you" scene={scene} size={insight.longest ? 130 : 150} />
+      <Clock minutes={insight.serverPerHour} label="server" scene={{ ...scene, accent: scene.fg }} size={insight.longest ? 86 : 100} />
+    </div>
+    {insight.longest && (
+      <FactCard title={titleOf(data, insight.longest.key)} label={`Longest break · ${insight.longest.minutes >= 90 ? `${hours(insight.longest.minutes)}h` : `${insight.longest.minutes} min`}`} value={titleOf(data, insight.longest.key)?.name ?? ''} scene={scene} />
+    )}
   </div>
 );
 
@@ -442,6 +530,21 @@ const Twin = ({ insight, data, scene }: Props<'twin'>) => (
   </div>
 );
 
+const Solo = ({ insight, data, scene }: Props<'solo'>) => (
+  <div className="w-full">
+    <div className="grid grid-cols-4 gap-1.5">
+      {insight.keys.slice(0, 8).map((k, i) => (
+        <motion.div key={k} {...pop(i, 0.2)}>
+          <Poster title={titleOf(data, k)} className="aspect-[2/3] w-full rounded-md" />
+        </motion.div>
+      ))}
+    </div>
+    <div className="mt-4">
+      <Split left={`Only you ${Math.round(insight.share * 100)}%`} right="Shared" share={insight.share} scene={scene} height="h-8" />
+    </div>
+  </div>
+);
+
 export const KICKERS: Record<Insight['kind'], string> = {
   primeTime: 'Prime time',
   streak: 'On a roll',
@@ -461,6 +564,7 @@ export const KICKERS: Record<Insight['kind'], string> = {
   topFan: 'Number one fan',
   trendsetter: 'Trendsetter',
   twin: 'Screen twin',
+  solo: 'Off the map',
 };
 
 export const InsightVisual = (props: { insight: Insight; data: WrappedV2; scene: Scene; active: boolean }) => {
@@ -484,6 +588,7 @@ export const InsightVisual = (props: { insight: Insight; data: WrappedV2; scene:
     case 'topFan': return <TopFan {...rest} insight={insight} />;
     case 'trendsetter': return <Trendsetter {...rest} insight={insight} />;
     case 'twin': return <Twin {...rest} insight={insight} />;
+    case 'solo': return <Solo {...rest} insight={insight} />;
   }
 };
 
