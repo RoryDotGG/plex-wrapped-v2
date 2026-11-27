@@ -3,7 +3,7 @@ Repository Guidelines
 
 Project Structure & Module Organisation
 ---------------------------------------
-- Entry lives in `index.tsx`, rendering `App.tsx`; shared UI pieces live in `components/` and core data in `constants.ts`, `types.ts`, and `metadata.json`.
+- Entry lives in `index.tsx`, rendering `App.tsx` (landing, Plex sign-in callback and the story). Slides, the story player, the year ring and the share image live in `components/`; shared helpers, colour scenes and data fetching live in `lib.tsx`; the payload contract is `types.ts`, kept in step with the server.
 - Vite config sits in `vite.config.ts`; `.env.local` is used for local secrets (keep it untracked).
 - The `@/` import alias points to the repository root for tidy imports.
 
@@ -19,7 +19,7 @@ Coding Style & Naming Conventions
 - TypeScript with React 19; prefer functional components, hooks, and concise props.
 - Use PascalCase for components, camelCase for variables/functions, and kebab-case for files except React components (PascalCase).
 - Two-space indentation; avoid noisy logs and non-essential comments; keep strings and copy in UK English.
-- Reuse shared values from `constants.ts`/`types.ts`; favour the `@/` alias over relative paths when clearer.
+- Reuse shared values from `lib.tsx`/`types.ts`; favour the `@/` alias over relative paths when clearer.
 
 Testing Guidelines
 ------------------
