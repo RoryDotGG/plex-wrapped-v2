@@ -48,6 +48,25 @@ const Odometer = ({ value, className = '' }: { value: string; className?: string
   </span>
 );
 
+const shortDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** Minutes for the typical (median) person on the server who watched anything. */
+const typicalMinutes = (data: WrappedV2) => {
+  const m = data.server.leaderboard.map((r) => r.minutes).filter((x) => x > 0).sort((a, b) => a - b);
+  if (!m.length) return 0;
+  const mid = Math.floor(m.length / 2);
+  return m.length % 2 ? m[mid] : (m[mid - 1] + m[mid]) / 2;
+};
+
+const versusTypical = (data: WrappedV2) => {
+  const typical = typicalMinutes(data);
+  if (data.server.people < 3 || !typical) return undefined;
+  const ratio = data.totals.minutes / typical;
+  if (ratio >= 1.2) return `${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}x the server's typical viewer.`;
+  if (ratio <= 0.8) return `The server's typical viewer managed ${hours(typical)} hours.`;
+  return `Right in line with the server's typical viewer.`;
+};
+
 const repeatTo = <T,>(list: T[], n: number) => (list.length ? Array.from({ length: n }, (_, i) => list[i % list.length]) : []);
 
 const Intro = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
@@ -105,9 +124,14 @@ const Total = ({ data }: { data: WrappedV2 }) => {
         <Odometer value={h} />
       </div>
       <div className="font-display text-4xl font-extrabold">hours</div>
-      {data.equivalent && (
+      {(data.equivalent || versusTypical(data)) && (
         <Detail delay={2}>
-          That's <span className="mark">{data.equivalent.count} {data.equivalent.unit}</span> back to back.
+          {data.equivalent && (
+            <>
+              That's <span className="mark">{data.equivalent.count} {data.equivalent.unit}</span> back to back.{' '}
+            </>
+          )}
+          {versusTypical(data)}
         </Detail>
       )}
       <div className="mt-8 grid grid-cols-3 gap-3">
@@ -128,12 +152,17 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   if (yourRank > 7) rows[6] = { id: data.user.id, minutes: data.totals.minutes, rank: yourRank };
   const max = leaderboard[0]?.minutes || 1;
   const headline = yourRank === 1 ? 'You were the *biggest watcher* on the server' : `You came *#${yourRank}* out of ${people}`;
+  // The race: how far ahead of the next person, or how far behind the one above.
+  const rival = leaderboard[yourRank === 1 ? 1 : yourRank - 2];
+  const gap = rival ? Math.abs(data.totals.minutes - rival.minutes) : 0;
+  const rivalName = rival ? personOf(data, rival.id).name : '';
+  const race = !rival || yourRank < 1 ? '' : yourRank === 1 ? ` ${hours(gap)} hours clear of ${rivalName}.` : ` ${hours(gap)} hours behind ${rivalName}.`;
   return (
     <>
       <Kicker>The leaderboard</Kicker>
       <Headline text={headline} />
       <Detail delay={0.7}>
-        {yourShare >= 1 ? `${Math.round(yourShare)}%` : 'Under 1%'} of everything watched on the server this year was you.
+        {yourShare >= 1 ? `${Math.round(yourShare)}%` : 'Under 1%'} of everything watched on the server this year was you.{race}
       </Detail>
       <ol className="mt-auto space-y-2">
         {rows.map((r, i) => {
@@ -162,17 +191,48 @@ const Ring = ({ data, scene, active }: { data: WrappedV2; scene: Scene; active: 
   const months = new Array(12).fill(0);
   data.ring.minutes.forEach((m, d) => (months[new Date(Date.UTC(data.year, 0, 1 + d)).getUTCMonth()] += m));
   const busiest = months.indexOf(Math.max(...months));
+  // ring.topKeys holds each day's most-watched title; weight it by that day's minutes for the month's headliner.
+  const byKey = new Map<string, number>();
+  data.ring.minutes.forEach((m, d) => {
+    const k = data.ring.topKeys[d];
+    if (k && new Date(Date.UTC(data.year, 0, 1 + d)).getUTCMonth() === busiest) byKey.set(k, (byKey.get(k) ?? 0) + m);
+  });
+  const headliner = titleOf(data, [...byKey.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]);
+  const lastMonth = Number(data.through.slice(5, 7)) - 1;
+  const counted = months.map((m, i) => ({ m, i })).filter((x) => x.i <= lastMonth);
+  const quiet = counted.reduce((a, b) => (b.m < a.m ? b : a), counted[0]);
   return (
     <>
       <Kicker>Your year, day by day</Kicker>
       <Headline text={`*${MONTHS[busiest]}* was your month`} />
-      <Detail delay={0.6}>{hours(months[busiest])} hours, more than any other month. Every spoke is a day.</Detail>
+      <Detail delay={0.6}>
+        {hours(months[busiest])} hours{headliner ? `, mostly ${headliner.name}` : ''}.{' '}
+        {quiet && quiet.i !== busiest ? (quiet.m ? `${MONTHS[quiet.i]} was the quietest, at ${hours(quiet.m)}.` : `You took ${MONTHS[quiet.i]} off entirely.`) : ''} Every spoke is a day.
+      </Detail>
       <div className="my-auto pt-4" data-interactive>
         <YearRing data={data} scene={scene} active={active} />
       </div>
       <div className="text-center font-mono text-[11px] uppercase tracking-[0.16em] opacity-60">Drag around the ring</div>
     </>
   );
+};
+
+const topLine = (data: WrappedV2) => {
+  const [top, next] = data.top;
+  const title = titleOf(data, top.key);
+  const unit = title?.kind === 'show' ? plural(top.episodes, 'episode') : plural(top.plays, 'play');
+  const start = top.first ? `, starting ${shortDate(top.first)}` : '';
+  const others = (top.viewers ?? 0) - 1;
+  const crowd =
+    top.viewers === undefined
+      ? ''
+      : others === 0
+        ? ' Nobody else on the server watched it.'
+        : top.rank === 1
+          ? ` ${plural(others, 'other person', 'other people')} watched it too. None of them watched more.`
+          : ` ${plural(others, 'other person', 'other people')} watched it, and ${top.rank === 2 ? 'one' : top.rank - 1} watched more.`;
+  const close = next && next.minutes >= top.minutes * 0.8 ? ` ${titleOf(data, next.key)?.name} ran it close.` : '';
+  return `${hours(top.minutes)} hours across ${unit}${start}.${crowd}${close}`;
 };
 
 const TopTitle = ({ data }: { data: WrappedV2 }) => {
@@ -183,7 +243,6 @@ const TopTitle = ({ data }: { data: WrappedV2 }) => {
   const rx = useSpring(useTransform(my, [-1, 1], [12, -12]), { stiffness: 120, damping: 14 });
   const ry = useSpring(useTransform(mx, [-1, 1], [-16, 16]), { stiffness: 120, damping: 14 });
   if (!top || !title) return null;
-  const unit = title.kind === 'show' ? plural(top.episodes, 'episode') : plural(top.plays, 'play');
   return (
     <div
       className="flex h-full flex-col"
@@ -205,9 +264,7 @@ const TopTitle = ({ data }: { data: WrappedV2 }) => {
       </div>
       <div className="relative">
         <Headline text={`*${title.name}*`} delay={0.6} size={title.name.length > 22 ? 'text-[2.1rem]' : 'text-[2.7rem]'} />
-        <Detail delay={1}>
-          {hours(top.minutes)} hours across {unit}. Nothing else came close{data.top[1] ? `, not even ${titleOf(data, data.top[1].key)?.name}` : ''}.
-        </Detail>
+        <Detail delay={1}>{topLine(data)}</Detail>
       </div>
     </div>
   );
@@ -227,8 +284,11 @@ const TopFive = ({ data, scene }: { data: WrappedV2; scene: Scene }) => (
             <Poster title={title} className="h-[76px] w-[51px] shrink-0 rounded-md shadow-lg" />
             <div className="min-w-0">
               <div className="line-clamp-2 font-display text-xl font-extrabold leading-tight">{title?.name}</div>
-              <div className="font-mono text-xs opacity-70">
-                {hours(t.minutes)}h · {title?.kind === 'show' ? plural(t.episodes, 'episode') : plural(t.plays, 'play')}
+              <div className="flex flex-wrap items-center gap-x-2 font-mono text-xs">
+                <span className="opacity-70">
+                  {hours(t.minutes)}h · {title?.kind === 'show' ? plural(t.episodes, 'episode') : plural(t.plays, 'play')}
+                </span>
+                {t.viewers > 1 && t.rank === 1 && <span className="rounded-full px-1.5 font-bold" style={{ background: scene.accent, color: scene.bg }}>server #1</span>}
               </div>
             </div>
           </motion.li>
@@ -323,6 +383,16 @@ const PersonaSlide = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   );
 };
 
+const ordinal = (n: number) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? `#${n}`;
+const serverTopLine = (data: WrappedV2) => {
+  const you = data.server.topTitleYou;
+  const viewers = data.server.topTitleViewers;
+  if (!you) return `The most-shared title of the year, and you're one of ${data.server.people - viewers} who skipped it.`;
+  const order = you.order === 1 ? 'You got there first' : `You were ${ordinal(you.order)} to press play`;
+  const rank = you.rank === 1 ? 'and nobody watched more' : `and ${you.rank === viewers ? 'watched the least of anyone' : `${ordinal(you.rank)} for hours`}`;
+  return `${order}, ${rank}: ${hours(you.minutes)} hours.`;
+};
+
 const ServerTop = ({ data }: { data: WrappedV2 }) => {
   const title = titleOf(data, data.server.topTitleKey);
   if (!title) return null;
@@ -344,7 +414,7 @@ const ServerTop = ({ data }: { data: WrappedV2 }) => {
           <motion.span key={i} className="h-4 w-4 rounded-full" style={{ background: i < viewers ? 'var(--accent)' : 'color-mix(in srgb, var(--fg) 18%, transparent)' }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.2 + i * 0.05, type: 'spring' }} />
         ))}
       </div>
-      <p className="mt-3 text-center text-[15px] opacity-80">The most-shared title of the year.</p>
+      <p className="mt-3 text-center text-[15px] opacity-80">{serverTopLine(data)}</p>
     </>
   );
 };
