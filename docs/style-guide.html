@@ -166,10 +166,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .split i, .lb .bar i, .phone { transition: none; }
-  .spin { animation: none !important; }
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 60s linear infinite; }
 </style>
 </head>
 <body>
@@ -190,7 +187,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       <h1>Your year, <span class="mark">styled</span></h1>
       <p>How the Wrapped story looks, moves and talks: ten colour scenes, two typefaces, one highlight per line, and data you can touch. Everything here is drawn with the same values the app uses.</p>
     </div>
-    <canvas id="heroRing" class="spin" aria-hidden="true"></canvas>
+    <canvas id="heroRing" aria-hidden="true"></canvas>
   </div>
 
   <!-- PRINCIPLES -->
@@ -393,11 +390,13 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
     <div class="grid">
       <div class="card"><h4>Slide change</h4><p>In: opacity 0, scale 1.04, blur 8px. Out: scale 0.96, blur 8px. 0.45s on the shared ease, with the scene colours cross-fading over 0.6s behind.</p></div>
       <div class="card"><h4>Poster wall</h4><p>Six columns tilted in 3D (<code>rotateX 28°, rotateZ -14°</code>), alternate columns scrolling up and down over 38s plus 5s per column, fading into the ink behind the title.</p></div>
+      <div class="card"><h4>Landing ring</h4><p>A made-up year drawn by <code>drawRing</code> that pulses like a waveform: three swells (3, 5 and 11 per turn) travel round the ring, cubed so the troughs drop away, and each spoke flickers on its own phase.</p></div>
+      <div class="card"><h4>Loading to story</h4><p>When the data lands, the loading ring's waveform keeps playing at its normal speed for a 0.8s beat, then the loading screen leaves like a slide change (scale 0.96, blur 8px, 0.45s) over the first slide, still moving as it goes. It never morphs into the reader's data: sparse years end ragged. Under reduced motion the ring is still and the screen just fades.</p></div>
       <div class="card"><h4>Persona reveal</h4><p>The name scrambles through <code>A to Z # % &amp; *</code> and locks in left to right over 1.4s, then 26 confetti pieces burst at 1.9s.</p></div>
       <div class="card"><h4>Number one</h4><p>The poster spins in from -20° at 0.4 scale and then tilts with the pointer, up to 12° and 16°, through a soft spring.</p></div>
     </div>
     <h3>Reduced motion</h3>
-    <p class="lede" style="margin-bottom:0"><code>MotionConfig reducedMotion="user"</code> turns transforms off across the story. The poster wall and landing ring stop, the ring draws complete, counters show their final value and the scramble is skipped. Opacity fades still run, so nothing pops.</p>
+    <p class="lede" style="margin-bottom:0"><code>MotionConfig reducedMotion="user"</code> turns transforms off across the story. The poster wall stops, the landing ring holds one still frame, the ring draws complete, counters show their final value and the scramble is skipped. Opacity fades still run, so nothing pops.</p>
   </section>
 
   <!-- LAYOUT -->
@@ -698,7 +697,16 @@ const ink = SCENES.ink;
 const sized = (canvas) => { const size = canvas.clientWidth, dpr = devicePixelRatio || 1; canvas.width = canvas.height = size * dpr; const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, size]; };
 
 const hero = $('#heroRing');
-const drawHero = () => { const [ctx, size] = sized(hero); drawRing(ctx, { minutes: DEMO, cx: size / 2, cy: size / 2, inner: size * 0.25, outer: size * 0.5 - 4, progress: 1, color: ink.accent, dim: `${ink.fg}22` }); };
+// Same waveform as DemoRing in App.tsx: swells travel round the ring and each spoke flickers like an audio bar.
+const DEMO_MAX = Math.max(...DEMO), DEMO_PHASE = DEMO.map((_, d) => ((Math.sin(d * 12.9898) * 43758.5453) % 1) * Math.PI * 2);
+const demoWave = (t) => DEMO.map((m, d) => {
+  const a = (d / DEMO.length) * Math.PI * 2;
+  const swell = 0.5 + 0.25 * Math.sin(3 * a - t * 0.4) + 0.15 * Math.sin(5 * a + t * 0.6) + 0.1 * Math.sin(11 * a - t * 0.9);
+  return swell ** 3 * (0.55 + 0.45 * (m / DEMO_MAX)) * (0.8 + 0.2 * Math.sin(t * 1.5 + DEMO_PHASE[d]));
+});
+let heroT = 0;
+const drawHero = () => { const [ctx, size] = sized(hero); ctx.clearRect(0, 0, size, size); drawRing(ctx, { minutes: demoWave(heroT), cx: size / 2, cy: size / 2, inner: size * 0.25, outer: size * 0.5 - 4, progress: 1, color: ink.accent, dim: `${ink.fg}22` }); };
+if (!reduce) { const pulse = (now) => { heroT = now / 1000; drawHero(); requestAnimationFrame(pulse); }; requestAnimationFrame(pulse); }
 
 const ring = $('#ring');
 const busiest = DEMO.indexOf(Math.max(...DEMO));

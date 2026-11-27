@@ -101,16 +101,8 @@ body {
   to { transform: translateY(-50%); }
 }
 
-.spin-slow {
-  animation: spin 60s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .wall-col,
-  .spin-slow {
+  .wall-col {
     animation: none;
   }
 }

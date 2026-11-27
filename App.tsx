@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildSlides } from './components/Slides';
 import { Story } from './components/Story';
@@ -8,20 +8,61 @@ import type { WrappedV2 } from './types';
 
 const ink = SCENES.ink;
 
-/** A slowly turning ring of made-up days, for screens with no data yet. */
-const DemoRing = ({ size = 320 }: { size?: number }) => {
+const DEMO_DAYS = Array.from({ length: 365 }, (_, d) => Math.max(0, Math.sin(d / 9) * 60 + Math.sin(d / 2.3) * 40 + (d % 7 > 4 ? 70 : 20)));
+const DEMO_MAX = Math.max(...DEMO_DAYS);
+const DEMO_PHASE = DEMO_DAYS.map((_, d) => ((Math.sin(d * 12.9898) * 43758.5453) % 1) * Math.PI * 2);
+
+/** The made-up year at `t` seconds: swells travel round the ring and each spoke flickers like an audio bar. */
+const demoWave = (t: number) =>
+  DEMO_DAYS.map((m, d) => {
+    const a = (d / DEMO_DAYS.length) * Math.PI * 2;
+    const swell = 0.5 + 0.25 * Math.sin(3 * a - t * 0.4) + 0.15 * Math.sin(5 * a + t * 0.6) + 0.1 * Math.sin(11 * a - t * 0.9);
+    return swell ** 3 * (0.55 + 0.45 * (m / DEMO_MAX)) * (0.8 + 0.2 * Math.sin(t * 1.5 + DEMO_PHASE[d]));
+  });
+
+/** Ms the waves keep playing after the data lands, so the story doesn't cut in abruptly. */
+const SETTLE_MS = 800;
+
+/**
+ * A ring of made-up days that pulses like a waveform, for screens with no data yet.
+ * Once `settle` is set, the waveform plays on for a beat, then `onSettled` fires.
+ */
+const DemoRing = ({ size = 320, settle = false, onSettled }: { size?: number; settle?: boolean; onSettled?: () => void }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
+  const settled = useRef(onSettled);
+  settled.current = onSettled;
   useEffect(() => {
     const c = canvas.current;
     const ctx = c?.getContext('2d');
     if (!c || !ctx) return;
     const dpr = window.devicePixelRatio || 1;
     c.width = c.height = size * dpr;
-    ctx.scale(dpr, dpr);
-    const minutes = Array.from({ length: 365 }, (_, d) => Math.max(0, Math.sin(d / 9) * 60 + Math.sin(d / 2.3) * 40 + (d % 7 > 4 ? 70 : 20)));
-    drawRing(ctx, { minutes, cx: size / 2, cy: size / 2, inner: size * 0.25, outer: size * 0.5 - 4, progress: 1, color: ink.accent, dim: `${ink.fg}22` });
-  }, [size]);
-  return <canvas ref={canvas} className="spin-slow" style={{ width: size, height: size }} aria-hidden />;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, size, size);
+      drawRing(ctx, { minutes: demoWave(t), cx: size / 2, cy: size / 2, inner: size * 0.25, outer: size * 0.5 - 4, progress: 1, color: ink.accent, dim: `${ink.fg}22` });
+    };
+    if (reduce) {
+      draw(0);
+      if (settle) settled.current?.();
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    let fired = false;
+    const tick = (now: number) => {
+      draw(now / 1000);
+      if (settle && !fired && now - start >= SETTLE_MS) {
+        fired = true;
+        settled.current?.();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [size, reduce, settle]);
+  return <canvas ref={canvas} style={{ width: size, height: size }} aria-hidden />;
 };
 
 const Screen = ({ children }: { children: React.ReactNode }) => (
@@ -53,9 +94,9 @@ const Landing = () => (
   </Screen>
 );
 
-const Loading = ({ label }: { label: string }) => (
+const Loading = ({ label, settle, onSettled }: { label: string; settle?: boolean; onSettled?: () => void }) => (
   <Screen>
-    <DemoRing size={200} />
+    <DemoRing size={200} settle={settle} onSettled={onSettled} />
     <p className="mt-6 font-mono text-xs uppercase tracking-[0.18em] opacity-70">{label}</p>
   </Screen>
 );
@@ -99,13 +140,26 @@ const Wrapped = ({ userId, year }: { userId: string; year: string }) => {
   const [data, setData] = useState<WrappedV2 | null>(null);
   const [error, setError] = useState('');
   const [run, setRun] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const reduce = useReducedMotion();
   useEffect(() => {
     fetchWrapped(userId, year).then(setData, (e: Error) => setError(e.message));
   }, [userId, year]);
   const slides = useMemo(() => (data ? buildSlides(data, () => setRun((n) => n + 1)) : []), [data]);
   if (error) return <Failure message={error} />;
-  if (!data) return <Loading label={`Rewinding ${year}`} />;
-  return <Story key={run} slides={slides} />;
+  // The loading ring plays on for a beat after the data lands, then leaves like a slide change.
+  return (
+    <>
+      {revealed && <Story key={run} slides={slides} />}
+      <AnimatePresence>
+        {!revealed && (
+          <motion.div key="loading" className="fixed inset-0 z-[60]" exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: 'blur(8px)' }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
+            <Loading label={`Rewinding ${year}`} settle={!!data} onSettled={() => setRevealed(true)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
 };
 
 const App = ({ initialUserId, initialYear }: { initialUserId?: string; initialYear?: string }) => {
