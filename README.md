@@ -12,12 +12,16 @@ Single-page Vite + React 19 experience that renders a Plex "Wrapped" summary fro
 3. Start dev server: `npm run dev`.
 
 ## Environment
-- `VITE_API_BASE_URL`: Base URL for the API (used for wrapped data, images, and Plex auth start/callback). Must match the host you want Plex to redirect back to; avoid leaving this as `http://localhost:3000` in production.
+- `VITE_API_BASE_URL`: Base URL for the API (used for wrapped data, images, and Plex auth start/callback). Production builds read it from `.env.production` (`https://server.wrapped.rory.gg`); set it in `.env.local` for local development.
 
 ## Scripts
 - `npm run dev`: Start Vite dev server with HMR.
 - `npm run build`: Production build (required before release).
 - `npm run preview`: Serve the built output locally.
+- `npm run deploy`: Build and deploy to Cloudflare Workers static assets (`wrapped.rory.gg`).
+
+## Hosting
+The site is static assets on Cloudflare Workers (`wrangler.jsonc`), with single-page-application fallback so `/:userId/:year` and `/auth/plex/callback` serve `index.html`. Static asset requests are free and unlimited on the Workers free plan. Run `npx wrangler login` once before the first deploy.
 
 ## Auth Flow
 - The sign-in button calls `${VITE_API_BASE_URL}/auth/plex/start` with `redirect_uri=${window.location.origin}/auth/plex/callback`.
