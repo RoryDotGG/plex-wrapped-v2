@@ -2,6 +2,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { Avatar, MONTHS, Marked, Poster, SCENES, type Scene, hours, int, personOf, plural, titleOf } from '../lib';
 import type { Insight, WrappedV2 } from '../types';
+import { Ghost, Motif, type MotifKind, Tape } from './Decor';
 import { InsightVisual, KICKERS } from './InsightVisual';
 import type { SlideDef } from './Story';
 import { SharePanel } from './SharePanel';
@@ -13,8 +14,11 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   </motion.div>
 );
 
+/** Long single words (usernames) cannot wrap, so they get a smaller headline. */
+const longestWord = (text: string) => Math.max(...text.replace(/\*/g, '').split(/\s+/).map((w) => w.length));
+
 const Headline = ({ text, delay = 0.1, size = 'text-[2.6rem]' }: { text: string; delay?: number; size?: string }) => (
-  <h2 className={`mt-2 font-display ${size} font-extrabold leading-[0.98] tracking-[-0.02em] [overflow-wrap:anywhere]`} style={{ fontVariationSettings: '"wdth" 85' }}>
+  <h2 className={`mt-2 font-display ${longestWord(text) > 14 ? 'text-[1.9rem]' : size} font-extrabold leading-[0.98] tracking-[-0.02em] [overflow-wrap:anywhere]`} style={{ fontVariationSettings: '"wdth" 85' }}>
     <Marked text={text} delay={delay} />
   </h2>
 );
@@ -110,6 +114,18 @@ const Intro = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   );
 };
 
+/** Editorial ruled rows: a big value on the left, its mono label on the right. */
+const Ledger = ({ rows, delay }: { rows: Array<{ v: string; l: string }>; delay: number }) => (
+  <dl className="w-full">
+    {rows.map((r, i) => (
+      <motion.div key={r.l} className="flex items-baseline justify-between gap-4 border-t-2 py-2" style={{ borderColor: 'color-mix(in srgb, var(--fg) 22%, transparent)' }} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: delay + i * 0.12, type: 'spring', stiffness: 200, damping: 20 }}>
+        <dt className="order-2 text-right font-mono text-[11px] uppercase tracking-[0.14em] opacity-75">{r.l}</dt>
+        <dd className="font-display text-[2.1rem] font-black leading-none tracking-[-0.02em]">{r.v}</dd>
+      </motion.div>
+    ))}
+  </dl>
+);
+
 const Total = ({ data }: { data: WrappedV2 }) => {
   const h = hours(data.totals.minutes);
   const facts = [
@@ -118,31 +134,30 @@ const Total = ({ data }: { data: WrappedV2 }) => {
     { v: int(data.totals.activeDays), l: 'days with something on' },
   ];
   return (
-    <div className="my-auto">
-      <Kicker>This year you watched</Kicker>
-      <div className="mt-3 font-display font-black leading-[0.8] tracking-[-0.05em]" style={{ fontSize: h.length > 4 ? '6.5rem' : '8.5rem', fontVariationSettings: '"wdth" 75' }}>
-        <Odometer value={h} />
+    <>
+      <Motif kind="rings" style={{ top: '2%' }} />
+      <div className="my-auto">
+        <Kicker>This year you watched</Kicker>
+        <div className="mt-3 font-display font-black leading-[0.8] tracking-[-0.05em]" style={{ fontSize: h.length > 4 ? '7.5rem' : h.length > 3 ? '9rem' : '10.5rem', fontVariationSettings: '"wdth" 75' }}>
+          <Odometer value={h} />
+        </div>
+        <div className="font-display text-5xl font-extrabold tracking-[-0.02em]">hours</div>
+        {(data.equivalent || versusTypical(data)) && (
+          <Detail delay={2}>
+            {data.equivalent && (
+              <>
+                That's <span className="mark">{data.equivalent.count} {data.equivalent.unit}</span> back to back.{' '}
+              </>
+            )}
+            {versusTypical(data)}
+          </Detail>
+        )}
       </div>
-      <div className="font-display text-4xl font-extrabold">hours</div>
-      {(data.equivalent || versusTypical(data)) && (
-        <Detail delay={2}>
-          {data.equivalent && (
-            <>
-              That's <span className="mark">{data.equivalent.count} {data.equivalent.unit}</span> back to back.{' '}
-            </>
-          )}
-          {versusTypical(data)}
-        </Detail>
-      )}
-      <div className="mt-8 grid grid-cols-3 gap-3">
-        {facts.map((f, i) => (
-          <motion.div key={f.l} className="rounded-2xl p-3" style={{ background: 'var(--soft)' }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.3 + i * 0.12, type: 'spring' }}>
-            <div className="font-display text-3xl font-black">{f.v}</div>
-            <div className="text-[11px] leading-tight opacity-75">{f.l}</div>
-          </motion.div>
-        ))}
+      <div className="mb-16">
+        <Ledger rows={facts} delay={2.3} />
       </div>
-    </div>
+      <Tape items={data.top.map((t) => titleOf(data, t.key)?.name ?? '')} tone="fg" rotate={-3} className="bottom-7" delay={2.6} />
+    </>
   );
 };
 
@@ -159,6 +174,7 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   const race = !rival || yourRank < 1 ? '' : yourRank === 1 ? ` ${hours(gap)} hours clear of ${rivalName}.` : ` ${hours(gap)} hours behind ${rivalName}.`;
   return (
     <>
+      <Ghost text={`#${yourRank}`} size="17rem" className="-right-3 top-[27%]" />
       <Kicker>The leaderboard</Kicker>
       <Headline text={headline} />
       <Detail delay={0.7}>
@@ -172,7 +188,7 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
             <motion.li key={r.id} className="flex items-center gap-2.5" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9 + i * 0.09 }}>
               <span className="w-6 text-right font-mono text-xs opacity-70">{r.rank}</span>
               <Avatar person={person} size={30} ring={you ? scene.accent : undefined} />
-              <div className="relative h-9 flex-1">
+              <div className={`relative flex-1 ${you ? 'h-11' : 'h-9'}`}>
                 <motion.div className="absolute inset-y-0 left-0 rounded-lg" style={{ background: you ? scene.accent : `${scene.fg}26` }} initial={{ width: 0 }} animate={{ width: `${Math.max(4, (r.minutes / max) * 100)}%` }} transition={{ delay: 1 + i * 0.09, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
                 <span className="absolute inset-y-0 left-2.5 flex items-center truncate text-sm font-semibold" style={{ color: you ? scene.bg : scene.fg }}>
                   {you ? 'You' : person.name}
@@ -209,7 +225,9 @@ const Ring = ({ data, scene, active }: { data: WrappedV2; scene: Scene; active: 
         {hours(months[busiest])} hours{headliner ? `, mostly ${headliner.name}` : ''}.{' '}
         {quiet && quiet.i !== busiest ? (quiet.m ? `${MONTHS[quiet.i]} was the quietest, at ${hours(quiet.m)}.` : `You took ${MONTHS[quiet.i]} off entirely.`) : ''} Every spoke is a day.
       </Detail>
-      <div className="my-auto pt-4" data-interactive>
+      <Ghost text={MONTHS[busiest].slice(0, 3)} size="13rem" className="-right-4 bottom-[3%]" />
+      <div className="relative my-auto pt-4" data-interactive>
+        <motion.div aria-hidden className="absolute left-1/2 top-[calc(50%+8px)] -z-10 aspect-square w-[62%] max-w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'var(--soft)' }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 90, damping: 14 }} />
         <YearRing data={data} scene={scene} active={active} />
       </div>
       <div className="text-center font-mono text-[11px] uppercase tracking-[0.16em] opacity-60">Drag around the ring</div>
@@ -253,7 +271,17 @@ const TopTitle = ({ data }: { data: WrappedV2 }) => {
       }}
       onPointerLeave={() => (mx.set(0), my.set(0))}
     >
-      {title.poster && <img src={title.poster} alt="" className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-2xl" aria-hidden />}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -right-2 top-[1%] -z-10 select-none font-display font-black leading-[0.75]"
+        style={{ color: 'var(--accent)', fontSize: '19rem', letterSpacing: '-0.08em', fontVariationSettings: '"wdth" 100' }}
+        initial={{ y: 120, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 70, damping: 16 }}
+      >
+        1
+      </motion.div>
+      <Tape items={[title.name, `${hours(top.minutes)} hours`, title.kind === 'show' ? plural(top.episodes, 'episode') : plural(top.plays, 'play')]} tone="fg" rotate={8} className="top-[46%]" delay={0.9} />
       <div className="relative">
         <Kicker>Number one</Kicker>
       </div>
@@ -270,58 +298,91 @@ const TopTitle = ({ data }: { data: WrappedV2 }) => {
   );
 };
 
-const TopFive = ({ data, scene }: { data: WrappedV2; scene: Scene }) => (
-  <>
-    <Kicker>Your top five</Kicker>
-    <ol className="mt-4 space-y-3">
-      {data.top.map((t, i) => {
-        const title = titleOf(data, t.key);
-        return (
-          <motion.li key={t.key} className="flex items-center gap-3.5" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + (data.top.length - 1 - i) * 0.35, type: 'spring', stiffness: 140, damping: 16 }}>
-            <span className="w-9 font-display text-5xl font-black leading-none" style={{ color: i === 0 ? scene.accent : undefined }}>
-              {i + 1}
-            </span>
-            <Poster title={title} className="h-[76px] w-[51px] shrink-0 rounded-md shadow-lg" />
-            <div className="min-w-0">
-              <div className="line-clamp-2 font-display text-xl font-extrabold leading-tight">{title?.name}</div>
-              <div className="flex flex-wrap items-center gap-x-2 font-mono text-xs">
-                <span className="opacity-70">
-                  {hours(t.minutes)}h · {title?.kind === 'show' ? plural(t.episodes, 'episode') : plural(t.plays, 'play')}
-                </span>
-                {t.viewers > 1 && t.rank === 1 && <span className="rounded-full px-1.5 font-bold" style={{ background: scene.accent, color: scene.bg }}>server #1</span>}
-              </div>
-            </div>
-          </motion.li>
-        );
-      })}
-    </ol>
-    {data.topGenres.length > 0 && (
-      <div className="mt-auto">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.16em] opacity-70">Mostly</div>
-        <div className="flex flex-wrap gap-2">
-          {data.topGenres.slice(0, 5).map((g, i) => (
-            <motion.span key={g.name} className="rounded-full px-3.5 py-1.5 font-display font-bold" style={{ background: i === 0 ? scene.accent : 'var(--soft)', color: i === 0 ? scene.bg : undefined, fontSize: `${1.25 - i * 0.1}rem` }} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 2.2 + i * 0.1, type: 'spring' }}>
-              {g.name}
-            </motion.span>
-          ))}
-        </div>
-      </div>
-    )}
-  </>
-);
+const unitOf = (data: WrappedV2, t: WrappedV2['top'][number]) => (titleOf(data, t.key)?.kind === 'show' ? plural(t.episodes, 'episode') : plural(t.plays, 'play'));
 
-const InsightSlide = ({ insight, data, scene, active }: { insight: Insight; data: WrappedV2; scene: Scene; active: boolean }) => (
-  <>
-    <Kicker>{KICKERS[insight.kind]}</Kicker>
-    <Headline text={insight.headline} size={insight.headline.length > 48 ? 'text-[2.1rem]' : 'text-[2.6rem]'} />
-    <div className="my-auto py-5">
-      <InsightVisual insight={insight} data={data} scene={scene} active={active} />
-    </div>
-    <motion.p className="text-[15px] leading-snug opacity-85" initial={{ opacity: 0 }} animate={{ opacity: 0.85 }} transition={{ delay: 1.2 }}>
+/** Number one gets a hero row; two to five stand in a poster line-up with their place cut into the corner. */
+const TopFive = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
+  const [first, ...rest] = data.top;
+  const hero = titleOf(data, first.key);
+  const serverNumberOne = (t: WrappedV2['top'][number]) => t.viewers > 1 && t.rank === 1;
+  return (
+    <>
+      <Motif kind="stripes" style={{ bottom: '18%', height: '30%' }} />
+      <Kicker>Your top {data.top.length === 5 ? 'five' : data.top.length}</Kicker>
+      <motion.div className="relative mt-5 flex items-end gap-4" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, type: 'spring', stiffness: 120, damping: 16 }}>
+        <div className="relative shrink-0">
+          <Poster title={hero} className="h-[234px] w-[156px] rounded-xl shadow-[0_24px_50px_-12px_rgba(0,0,0,0.5)]" />
+          <span className="absolute -bottom-5 -left-3 font-display text-[6.5rem] font-black leading-[0.75]" style={{ color: scene.accent, fontVariationSettings: '"wdth" 75', WebkitTextStroke: `3px ${scene.bg}`, paintOrder: 'stroke' }}>
+            1
+          </span>
+        </div>
+        <div className="min-w-0 pb-1">
+          <div className="line-clamp-3 font-display text-[1.9rem] font-black leading-[0.95] tracking-[-0.02em]">{hero?.name}</div>
+          <div className="mt-2 font-mono text-xs opacity-75">
+            {hours(first.minutes)}h · {unitOf(data, first)}
+          </div>
+          {serverNumberOne(first) && <span className="mt-1.5 inline-block rounded-full px-2 font-mono text-[11px] font-bold" style={{ background: scene.accent, color: 'var(--mark-fg)' }}>server #1</span>}
+        </div>
+      </motion.div>
+      <ol className="mt-auto grid grid-cols-4 gap-2.5 pb-16">
+        {rest.map((t, i) => {
+          const title = titleOf(data, t.key);
+          return (
+            <motion.li key={t.key} className="relative min-w-0" initial={{ opacity: 0, y: 60, rotate: 6 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.7 + i * 0.14, type: 'spring', stiffness: 150, damping: 15 }}>
+              <Poster title={title} className="aspect-[2/3] w-full rounded-lg shadow-lg" />
+              <span className="absolute -left-1.5 -top-4 font-display text-[2.6rem] font-black leading-none" style={{ fontVariationSettings: '"wdth" 75', WebkitTextStroke: `3px ${scene.bg}`, paintOrder: 'stroke' }}>
+                {i + 2}
+              </span>
+              <div className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight">{title?.name}</div>
+              <div className="font-mono text-[10px] opacity-70">
+                {hours(t.minutes)}h{serverNumberOne(t) ? ' · #1' : ''}
+              </div>
+            </motion.li>
+          );
+        })}
+      </ol>
+      <Tape items={data.topGenres.slice(0, 5).map((g) => g.name)} tone="fg" big rotate={-4} className="bottom-6" delay={1.4} speed={22} />
+    </>
+  );
+};
+
+const INSIGHT_MOTIFS: MotifKind[] = ['rings', 'arch', 'dots', 'burst', 'orb', 'stripes', 'rings', 'arch'];
+
+/**
+ * Insights alternate two compositions so the run never repeats: even slides lead with the headline over a ghost of
+ * the stat, odd slides lead with the visual and set the headline low, over a flat motif.
+ */
+const InsightSlide = ({ insight, data, scene, active, index }: { insight: Insight; data: WrappedV2; scene: Scene; active: boolean; index: number }) => {
+  const flip = index % 2 === 1;
+  const ghost = insight.stat.value.length <= 7 ? insight.stat.value : '';
+  const headline = <Headline text={insight.headline} size={insight.headline.length > 48 ? 'text-[2.1rem]' : 'text-[2.6rem]'} delay={flip ? 0.5 : 0.1} />;
+  const detail = (
+    <motion.p className="text-[15px] leading-snug opacity-85" initial={{ opacity: 0 }} animate={{ opacity: 0.85 }} transition={{ delay: flip ? 1.4 : 1.2 }}>
       {insight.detail}
     </motion.p>
-  </>
-);
+  );
+  return flip ? (
+    <>
+      <Motif kind={INSIGHT_MOTIFS[index % INSIGHT_MOTIFS.length]} />
+      <Kicker>{KICKERS[insight.kind]}</Kicker>
+      <div className="my-auto py-4">
+        <InsightVisual insight={insight} data={data} scene={scene} active={active} />
+      </div>
+      {headline}
+      <div className="mt-3">{detail}</div>
+    </>
+  ) : (
+    <>
+      {ghost && <Ghost text={ghost} size={ghost.length > 4 ? '10rem' : '14rem'} className="-right-6 bottom-[16%]" />}
+      <Kicker>{KICKERS[insight.kind]}</Kicker>
+      {headline}
+      <div className="my-auto py-5">
+        <InsightVisual insight={insight} data={data} scene={scene} active={active} />
+      </div>
+      {detail}
+    </>
+  );
+};
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*';
 /** Letters shuffle, then lock in from left to right. */
@@ -363,8 +424,11 @@ const PersonaSlide = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   const name = useScramble(data.persona.name.toUpperCase());
   return (
     <>
+      <Motif kind="burst" style={{ top: '20%' }} />
+      <Tape items={data.top.map((t) => titleOf(data, t.key)?.name ?? '')} rotate={-7} className="top-[17%]" delay={2.2} />
+      <Tape items={data.topGenres.slice(0, 4).map((g) => g.name)} tone="fg" rotate={5} reverse className="top-[19%]" delay={2.4} speed={34} />
       <Kicker>Put it all together and you are</Kicker>
-      <div className="relative my-auto">
+      <div className="relative my-auto pt-16">
         <Burst scene={scene} />
         <h2 className="font-display text-[3.6rem] font-black leading-[0.88] tracking-[-0.03em]" style={{ fontVariationSettings: '"wdth" 75' }} aria-label={data.persona.name}>
           {name}
@@ -393,6 +457,45 @@ const serverTopLine = (data: WrappedV2) => {
   return `${order}, ${rank}: ${hours(you.minutes)} hours.`;
 };
 
+/** The server as a cinema: one seat per person in curved rows, filled from the centre for everyone who watched. */
+const Seats = ({ people, viewers, you }: { people: number; viewers: number; you: boolean }) => {
+  const cols = Math.min(9, Math.max(4, Math.ceil(Math.sqrt(people * 2.2))));
+  const seats = Array.from({ length: people }, (_, i) => {
+    const row = Math.floor(i / cols);
+    const inRow = Math.min(cols, people - row * cols);
+    const col = i % cols;
+    return { i, row, dx: col - (inRow - 1) / 2 };
+  });
+  const filled = new Map([...seats].sort((a, b) => a.row - b.row || Math.abs(a.dx) - Math.abs(b.dx)).slice(0, viewers).map((s, n) => [s.i, n]));
+  const rows = Math.ceil(people / cols);
+  return (
+    <div className="flex flex-col items-center gap-2" role="img" aria-label={`${viewers} of ${people} seats taken`}>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="flex gap-1.5">
+          {seats
+            .filter((s) => s.row === r)
+            .map((s) => {
+              const n = filled.get(s.i);
+              const mine = you && n === 0;
+              return (
+                <motion.span
+                  key={s.i}
+                  className="relative block h-6 w-7"
+                  style={{ borderRadius: '10px 10px 4px 4px', background: n === undefined ? 'color-mix(in srgb, var(--fg) 16%, transparent)' : mine ? 'var(--fg)' : 'var(--accent)', marginTop: (((cols - 1) / 2) ** 2 - s.dx * s.dx) * 1.6 }}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: n === undefined ? 0.9 + s.i * 0.02 : 1.3 + n * 0.12, type: 'spring', stiffness: 300, damping: 18 }}
+                >
+                  {mine && <span className="absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] font-bold uppercase">you</span>}
+                </motion.span>
+              );
+            })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const ServerTop = ({ data }: { data: WrappedV2 }) => {
   const title = titleOf(data, data.server.topTitleKey);
   if (!title) return null;
@@ -409,11 +512,7 @@ const ServerTop = ({ data }: { data: WrappedV2 }) => {
         ))}
         <div className="h-56" />
       </div>
-      <div className="flex flex-wrap justify-center gap-1.5">
-        {Array.from({ length: people }, (_, i) => (
-          <motion.span key={i} className="h-4 w-4 rounded-full" style={{ background: i < viewers ? 'var(--accent)' : 'color-mix(in srgb, var(--fg) 18%, transparent)' }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.2 + i * 0.05, type: 'spring' }} />
-        ))}
-      </div>
+      <Seats people={people} viewers={viewers} you={!!data.server.topTitleYou} />
       <p className="mt-3 text-center text-[15px] opacity-80">{serverTopLine(data)}</p>
     </>
   );
@@ -434,7 +533,7 @@ export const buildSlides = (data: WrappedV2, onReplay: () => void): SlideDef[] =
   if (data.top.length > 1) slides.push({ id: 'top5', scene: SCENES.tomato, duration: 8500, render: () => <TopFive data={data} scene={SCENES.tomato} /> });
   data.insights.forEach((insight, i) => {
     const scene = INSIGHT_SCENES[i % INSIGHT_SCENES.length];
-    slides.push({ id: `insight-${insight.kind}`, scene, duration: 9000, render: (a) => <InsightSlide insight={insight} data={data} scene={scene} active={a} /> });
+    slides.push({ id: `insight-${insight.kind}`, scene, duration: 9000, render: (a) => <InsightSlide insight={insight} data={data} scene={scene} active={a} index={i} /> });
   });
   slides.push({ id: 'persona', scene: SCENES.ink, duration: 9000, render: () => <PersonaSlide data={data} scene={SCENES.ink} /> });
   if (data.server.topTitleKey) slides.push({ id: 'server-top', scene: SCENES.sky, duration: 6500, render: () => <ServerTop data={data} /> });

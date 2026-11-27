@@ -101,8 +101,34 @@ body {
   to { transform: translateY(-50%); }
 }
 
+.drift {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-12%); }
+}
+
+.tape-track {
+  animation: tape 28s linear infinite;
+}
+@keyframes tape {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.spin-slow {
+  animation: spin-slow 60s linear infinite;
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .wall-col {
+  .wall-col,
+  .drift,
+  .tape-track,
+  .spin-slow {
     animation: none;
   }
 }

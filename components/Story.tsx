@@ -105,7 +105,7 @@ export const Story = ({ slides }: { slides: SlideDef[] }) => {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.section
               key={slide.id}
-              className="absolute inset-0 flex flex-col px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-14"
+              className="absolute inset-0 isolate flex flex-col px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-14"
               initial={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, scale: 0.96, filter: 'blur(8px)' }}
