@@ -411,7 +411,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       </div>
       <div class="card">
         <div class="stage"><div class="lb" id="lb"></div></div>
-        <h4>Leaderboard</h4><p>Top seven. Bars scale to the leader and never go under 4%. Your row is the accent with the name "You"; if you rank below seven, you replace row seven with your real rank.</p>
+        <h4>Leaderboard</h4><p>Top seven. Bars scale to the leader and never go under 4%. Your row is the accent with the name "You"; if you rank below seven, you replace row seven with your real rank. Everyone else is made-up letters the length of their real name, with the avatar, under a soft 3.5px blur at 75% opacity, never their real name; nothing around them may clip the blur, and the race line names your rival by place ("behind #3").</p>
       </div>
       <div class="card">
         <div class="stage"><div class="seats" id="seats" role="img" aria-label="5 of 17 seats taken"></div></div>
@@ -541,7 +541,7 @@ footer { padding: 40px 0 80px; border-top: 1px solid var(--line); font: 500 12px
       <li>No em dashes. Use a comma, a full stop or "to" for ranges ("Jan to Mar").</li>
       <li>Numbers use <code>en-GB</code> grouping (1,204). Hours keep one decimal under ten (6.2h) and none from ten up (346h).</li>
       <li>Plurals go through <code>plural()</code>: "1 episode", "24 episodes".</li>
-      <li>You are "You" in your own leaderboard row. Everyone else is their Plex username.</li>
+      <li>You are "You" in your own leaderboard row. Everyone else is a blurred made-up handle; social insights still use Plex usernames.</li>
       <li>Fallbacks are friendly: "a night off", "Quiet", "Nothing".</li>
     </ul>
     <h3>Insight kickers</h3>
@@ -802,8 +802,8 @@ const heatMax = Math.max(...heat), peak = heat.indexOf(heatMax);
 $('#heat').innerHTML = heat.map((m, i) => `<i style="opacity:${m ? 0.18 + 0.82 * (m / heatMax) : 0.07};${i === peak ? 'background:var(--fg)' : ''}"></i>`).join('');
 
 // Leaderboard.
-const LB = [['mike', 41000], ['You', 20743], ['ellie', 18100], ['sam_b', 9400], ['jo', 5200]];
-$('#lb').innerHTML = LB.map(([n, m], i) => `<div><span class="n">${i + 1}</span><span class="avatar" style="width:26px;height:26px;font-size:10px;${n === 'You' ? 'box-shadow:0 0 0 3px var(--accent)' : 'background:var(--soft);color:var(--fg)'}">${n.slice(0, 2).toUpperCase()}</span><span class="bar ${n === 'You' ? 'you' : ''}"><i data-w="${Math.max(4, (m / LB[0][1]) * 100)}" style="transition-delay:${i * 90}ms"></i><span><span>${n}</span><span class="mono" style="font-size:11px;font-weight:500">${hours(m)}h</span></span></span></div>`).join('');
+const LB = [['kestrel', 41000], ['You', 20743], ['moonbeamhal', 18100], ['cyon', 9400], ['driftwoods', 5200]];
+$('#lb').innerHTML = LB.map(([n, m], i) => `<div><span class="n">${i + 1}</span><span class="avatar" style="width:26px;height:26px;font-size:10px;${n === 'You' ? 'box-shadow:0 0 0 3px var(--accent)' : 'background:var(--soft);color:var(--fg);filter:blur(3.5px);opacity:.75'}">${n.slice(0, 2).toUpperCase()}</span><span class="bar ${n === 'You' ? 'you' : ''}"><i data-w="${Math.max(4, (m / LB[0][1]) * 100)}" style="transition-delay:${i * 90}ms"></i><span><span style="${n === 'You' ? '' : 'filter:blur(3.5px);opacity:.75'}">${n}</span><span class="mono" style="font-size:11px;font-weight:500">${hours(m)}h</span></span></span></div>`).join('');
 
 // Seats: 17 people, 5 watched, filled from the front centre, rows curving up at the ends.
 {
