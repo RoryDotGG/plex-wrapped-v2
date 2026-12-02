@@ -161,6 +161,16 @@ const Total = ({ data }: { data: WrappedV2 }) => {
   );
 };
 
+// Other people are never named: each row shows made-up letters as long as their real name, blurred,
+// so the length is a hint but the name itself never reaches the page.
+const FILLER = 'kestrelmoonbeamhalcyondriftwoodstarlingokapilumen';
+const decoy = (rank: number, length: number) => {
+  const start = (rank * 7) % FILLER.length;
+  return (FILLER.slice(start) + FILLER).repeat(Math.ceil(length / FILLER.length) + 1).slice(0, Math.max(1, length));
+};
+// Soft, unclipped blur: any overflow clip on a parent cuts it into hard-edged blocks.
+const BLUR = { filter: 'blur(3.5px)', opacity: 0.75, userSelect: 'none' } as const;
+
 const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   const { leaderboard, yourRank, people, yourShare } = data.server;
   const rows = leaderboard.slice(0, 7).map((r, i) => ({ ...r, rank: i + 1 }));
@@ -168,10 +178,11 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   const max = leaderboard[0]?.minutes || 1;
   const headline = yourRank === 1 ? 'You were the *biggest watcher* on the server' : `You came *#${yourRank}* out of ${people}`;
   // The race: how far ahead of the next person, or how far behind the one above.
-  const rival = leaderboard[yourRank === 1 ? 1 : yourRank - 2];
+  // Everyone else stays anonymous, so the rival is named by their place.
+  const rivalRank = yourRank === 1 ? 2 : yourRank - 1;
+  const rival = leaderboard[rivalRank - 1];
   const gap = rival ? Math.abs(data.totals.minutes - rival.minutes) : 0;
-  const rivalName = rival ? personOf(data, rival.id).name : '';
-  const race = !rival || yourRank < 1 ? '' : yourRank === 1 ? ` ${hours(gap)} hours clear of ${rivalName}.` : ` ${hours(gap)} hours behind ${rivalName}.`;
+  const race = !rival || yourRank < 1 ? '' : yourRank === 1 ? ` ${hours(gap)} hours clear of #2.` : ` ${hours(gap)} hours behind #${rivalRank}.`;
   return (
     <>
       <Ghost text={`#${yourRank}`} size="17rem" className="-right-3 top-[27%]" />
@@ -183,15 +194,26 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
       <ol className="mt-auto space-y-2">
         {rows.map((r, i) => {
           const you = r.id === data.user.id;
-          const person = you ? data.user : personOf(data, r.id);
+          const hidden = decoy(r.rank, personOf(data, r.id).name.length);
           return (
             <motion.li key={r.id} className="flex items-center gap-2.5" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9 + i * 0.09 }}>
               <span className="w-6 text-right font-mono text-xs opacity-70">{r.rank}</span>
-              <Avatar person={person} size={30} ring={you ? scene.accent : undefined} />
+              {you ? (
+                <Avatar person={data.user} size={30} ring={scene.accent} />
+              ) : (
+                <span className="avatar avatar-fallback" style={{ ...BLUR, width: 30, height: 30, fontSize: 11, background: `${scene.fg}33`, color: scene.fg }} aria-hidden>
+                  {hidden.slice(0, 2).toUpperCase()}
+                </span>
+              )}
               <div className={`relative flex-1 ${you ? 'h-11' : 'h-9'}`}>
                 <motion.div className="absolute inset-y-0 left-0 rounded-lg" style={{ background: you ? scene.accent : `${scene.fg}26` }} initial={{ width: 0 }} animate={{ width: `${Math.max(4, (r.minutes / max) * 100)}%` }} transition={{ delay: 1 + i * 0.09, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
-                <span className="absolute inset-y-0 left-2.5 flex items-center truncate text-sm font-semibold" style={{ color: you ? scene.bg : scene.fg }}>
-                  {you ? 'You' : person.name}
+                <span className={`absolute inset-y-0 left-2.5 flex items-center text-sm font-semibold ${you ? 'truncate' : ''}`} style={{ color: you ? scene.bg : scene.fg }}>
+                  {you ? 'You' : (
+                    <>
+                      <span style={BLUR} aria-hidden>{hidden}</span>
+                      <span className="sr-only">Someone</span>
+                    </>
+                  )}
                 </span>
                 <span className="absolute inset-y-0 right-2 flex items-center font-mono text-[11px] opacity-80">{hours(r.minutes)}h</span>
               </div>

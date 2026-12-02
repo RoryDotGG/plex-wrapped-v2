@@ -36,5 +36,6 @@ habit can rank highly on one server and not at all on another.
 - Days and hours use `tz`, including the year boundary.
 - Copies of the same title merge by TVDB ID. Titles deleted from Plex are matched by a TVDB search
   for posters, year, language, network and genres.
-- Usernames are shown to everyone on the server in the leaderboard and social insights.
+- The leaderboard shows only your own name; everyone else is anonymous. Social insights still show
+  usernames, and `people` carries every name in the payload.
 - Poster URLs are TVDB artwork, which allows cross-origin use, so the share image can draw them.
