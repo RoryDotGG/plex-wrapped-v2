@@ -80,7 +80,8 @@ export interface WrappedV2 {
     people: number;
     yourRank: number;
     yourShare: number;
-    leaderboard: Array<{ id: string; minutes: number }>;
+    /** Your row has your ID; everyone else's is their place ("#3") so no one else's Plex ID is exposed. */
+    leaderboard: Array<{ id: string; minutes: number; nameLength: number }>;
     topTitleKey?: string;
     topTitleViewers: number;
     /** Set if you watched the server's top title: your minutes, rank by minutes, and order you started it in (1 = first). */

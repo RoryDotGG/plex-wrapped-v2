@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { Avatar, MONTHS, Marked, Poster, SCENES, type Scene, hours, int, personOf, plural, titleOf } from '../lib';
+import { Avatar, MONTHS, Marked, Poster, SCENES, type Scene, hours, int, plural, titleOf } from '../lib';
 import type { Insight, WrappedV2 } from '../types';
 import { Ghost, Motif, type MotifKind, Tape } from './Decor';
 import { InsightVisual, KICKERS } from './InsightVisual';
@@ -174,7 +174,7 @@ const BLUR = { filter: 'blur(3.5px)', opacity: 0.75, userSelect: 'none' } as con
 const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
   const { leaderboard, yourRank, people, yourShare } = data.server;
   const rows = leaderboard.slice(0, 7).map((r, i) => ({ ...r, rank: i + 1 }));
-  if (yourRank > 7) rows[6] = { id: data.user.id, minutes: data.totals.minutes, rank: yourRank };
+  if (yourRank > 7) rows[6] = { id: data.user.id, minutes: data.totals.minutes, nameLength: data.user.name.length, rank: yourRank };
   const max = leaderboard[0]?.minutes || 1;
   const headline = yourRank === 1 ? 'You were the *biggest watcher* on the server' : `You came *#${yourRank}* out of ${people}`;
   // The race: how far ahead of the next person, or how far behind the one above.
@@ -194,7 +194,7 @@ const Leaderboard = ({ data, scene }: { data: WrappedV2; scene: Scene }) => {
       <ol className="mt-auto space-y-2">
         {rows.map((r, i) => {
           const you = r.id === data.user.id;
-          const hidden = decoy(r.rank, personOf(data, r.id).name.length);
+          const hidden = decoy(r.rank, r.nameLength);
           return (
             <motion.li key={r.id} className="flex items-center gap-2.5" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9 + i * 0.09 }}>
               <span className="w-6 text-right font-mono text-xs opacity-70">{r.rank}</span>
